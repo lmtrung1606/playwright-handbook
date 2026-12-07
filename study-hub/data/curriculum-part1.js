@@ -7,7 +7,7 @@ window.STUDY_HUB_PART1 = {
     learnerName: 'QA Automation Learner',
     targetRole: 'QA Automation Engineer / SDET (Playwright + TypeScript)',
     playwrightVersion: '1.65.2',
-    lastUpdated: '2026-12-07 15:35',
+    lastUpdated: '2026-12-07 16:38',
   },
 
   stages: [
@@ -168,7 +168,7 @@ test('Chọn gói cước Pro trong bảng Plans table', async ({ page }) => {
       stageId: 'stage-1',
       level: 'junior',
       title: 'Kiến trúc Browser · BrowserContext · Page & Test Isolation',
-      status: 'not_started',
+      status: 'theory_done',
       keywords: ['Browser', 'BrowserContext', 'Page', 'Test Isolation', 'WebSocket / CDP', 'Multi-user Testing'],
       oneLiner: 'Vũ khí bí mật giúp Playwright tạo môi trường sạch tinh cho từng bài test chỉ trong vài mili-giây và test nhiều user cùng lúc cực dễ.',
       deepTheory: {

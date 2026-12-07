@@ -1,6 +1,7 @@
 'use client';
 
 import React, { RefObject } from 'react';
+import { Check, Lock, Search, Star, X } from 'lucide-react';
 import type { Lesson, LessonLevel, Stage } from '@/types/study';
 
 interface SidebarDrawerProps {
@@ -18,16 +19,17 @@ interface SidebarDrawerProps {
   isOpenMobile: boolean;
   onCloseMobile: () => void;
   searchInputRef: RefObject<HTMLInputElement | null>;
+  isLockedForGuest: boolean;
 }
 
 function getLevelBadgeClass(level: LessonLevel) {
   if (level === 'junior') {
-    return 'border-[#a6dfa8] bg-[#eaf7eb] text-[#1b6e1f] dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300';
+    return 'border-emerald-200 bg-emerald-50/80 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300';
   }
   if (level === 'middle') {
-    return 'border-sky-300 bg-sky-50 text-sky-700 dark:border-sky-500/35 dark:bg-sky-500/15 dark:text-sky-300';
+    return 'border-sky-200 bg-sky-50/80 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300';
   }
-  return 'border-purple-300 bg-purple-50 text-purple-700 dark:border-purple-500/35 dark:bg-purple-500/15 dark:text-purple-300';
+  return 'border-violet-200 bg-violet-50/80 text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300';
 }
 
 export function SidebarDrawer({
@@ -45,71 +47,75 @@ export function SidebarDrawer({
   isOpenMobile,
   onCloseMobile,
   searchInputRef,
+  isLockedForGuest,
 }: SidebarDrawerProps) {
   const q = searchQuery.trim().toLowerCase();
 
   const levelButtons: { id: 'all' | LessonLevel; label: string }[] = [
     { id: 'all', label: 'Tất cả (42)' },
-    { id: 'junior', label: '🎯 Junior (21)' },
-    { id: 'middle', label: '⚡ Middle (14)' },
-    { id: 'senior', label: '🧠 Senior (7)' },
+    { id: 'junior', label: 'Junior (21)' },
+    { id: 'middle', label: 'Middle (14)' },
+    { id: 'senior', label: 'Senior (7)' },
   ];
 
   const filterButtons: { id: 'all' | 'mastered' | 'not_started' | 'starred'; label: string }[] = [
     { id: 'all', label: 'Mọi bài' },
-    { id: 'mastered', label: '✓ Mastered' },
+    { id: 'mastered', label: 'Hoàn thành' },
     { id: 'not_started', label: 'Chưa học' },
-    { id: 'starred', label: '⭐ Đã lưu' },
+    { id: 'starred', label: 'Đã lưu' },
   ];
 
   let totalRendered = 0;
 
   return (
     <>
-      {/* Mobile Backdrop */}
       {isOpenMobile ? (
         <div
           id="drawer-backdrop"
           onClick={onCloseMobile}
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] lg:hidden"
+          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px] lg:hidden"
         />
       ) : null}
 
       <aside
         id="lesson-sidebar"
         aria-label="Danh mục 42 định nghĩa"
-        className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(320px,86vw)] flex-col border-r border-gray-200 bg-[#f6f8fa] shadow-xl transition-transform duration-200 lg:sticky lg:top-[60px] lg:z-10 lg:h-[calc(100vh-60px)] lg:w-[310px] lg:translate-x-0 lg:shadow-none dark:border-[#2b2d30] dark:bg-[#18191a] ${
+        className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(320px,86vw)] flex-col border-r border-gray-200/90 bg-[#f8f9fb] shadow-xl transition-transform duration-200 lg:sticky lg:top-[60px] lg:z-10 lg:h-[calc(100vh-60px)] lg:w-[306px] lg:translate-x-0 lg:shadow-none dark:border-[#2b2d30] dark:bg-[#18191a] ${
           isOpenMobile ? 'open translate-x-0' : '-translate-x-full'
         }`}
       >
-        {/* Mobile Drawer Header */}
         <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3 lg:hidden dark:border-[#2b2d30]">
-          <strong className="text-sm font-bold">Danh Mục Lộ Trình (42 bài)</strong>
+          <strong className="text-sm font-semibold">Danh Mục Lộ Trình (42 bài)</strong>
           <button
             type="button"
             id="drawer-close-btn"
             onClick={onCloseMobile}
             aria-label="Đóng danh mục"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-gray-300 bg-white text-sm dark:border-zinc-700 dark:bg-zinc-800"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-gray-300"
           >
-            ✕
+            <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
 
-        {/* Search & Filters */}
-        <div className="border-b border-gray-200 p-3 dark:border-[#2b2d30]">
-          <input
-            ref={searchInputRef}
-            type="search"
-            id="lesson-search"
-            value={searchQuery}
-            onChange={(e) => onChangeSearch(e.target.value)}
-            placeholder="🔍 Tìm định nghĩa, API (Phím / )..."
-            className="mb-2.5 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-[0.86rem] text-gray-900 outline-none focus:border-[#2ead33] focus:ring-2 focus:ring-[#2ead33]/20 dark:border-zinc-700 dark:bg-[#242526] dark:text-gray-100"
-          />
+        <div className="border-b border-gray-200/80 p-3 dark:border-[#2b2d30]">
+          <div className="relative mb-2.5">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-gray-400"
+              strokeWidth={1.75}
+            />
+            <input
+              ref={searchInputRef}
+              type="search"
+              id="lesson-search"
+              value={searchQuery}
+              onChange={(e) => onChangeSearch(e.target.value)}
+              placeholder="Tìm định nghĩa, API (Phím / )..."
+              className="w-full rounded-md border border-gray-200 bg-white py-1.5 pr-3 pl-8 text-[0.84rem] text-gray-900 outline-none focus:border-[#2ead33] focus:ring-2 focus:ring-[#2ead33]/15 dark:border-zinc-700 dark:bg-[#242526] dark:text-gray-100"
+            />
+          </div>
 
-          <div className="mb-1 text-[11px] font-bold tracking-wider text-gray-500 uppercase dark:text-zinc-400">
-            Mục tiêu phỏng vấn:
+          <div className="mb-1 text-[10.5px] font-semibold tracking-wider text-gray-400 uppercase dark:text-zinc-500">
+            Cấp độ phỏng vấn
           </div>
           <div id="level-filter-pills" className="flex flex-wrap gap-1">
             {levelButtons.map((b) => (
@@ -118,10 +124,10 @@ export function SidebarDrawer({
                 type="button"
                 data-level={b.id}
                 onClick={() => onChangeLevel(b.id)}
-                className={`rounded-full border px-2.5 py-0.5 text-[11.5px] font-semibold transition-colors ${
+                className={`rounded-md border px-2 py-0.5 text-[11.5px] font-medium transition-colors ${
                   activeLevel === b.id
                     ? 'border-[#2ead33] bg-[#2ead33] text-white'
-                    : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-100 dark:border-zinc-700 dark:bg-[#242526] dark:text-zinc-300'
+                    : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:bg-gray-50 dark:border-zinc-700 dark:bg-[#242526] dark:text-zinc-300'
                 }`}
               >
                 {b.label}
@@ -129,8 +135,8 @@ export function SidebarDrawer({
             ))}
           </div>
 
-          <div className="mt-2 mb-1 text-[11px] font-bold tracking-wider text-gray-500 uppercase dark:text-zinc-400">
-            Trạng thái:
+          <div className="mt-2 mb-1 text-[10.5px] font-semibold tracking-wider text-gray-400 uppercase dark:text-zinc-500">
+            Trạng thái
           </div>
           <div id="status-filter-pills" className="flex flex-wrap gap-1">
             {filterButtons.map((b) => (
@@ -139,10 +145,10 @@ export function SidebarDrawer({
                 type="button"
                 data-filter={b.id}
                 onClick={() => onChangeFilter(b.id)}
-                className={`rounded-full border px-2.5 py-0.5 text-[11.5px] font-semibold transition-colors ${
+                className={`rounded-md border px-2 py-0.5 text-[11.5px] font-medium transition-colors ${
                   activeFilter === b.id
                     ? 'border-[#2ead33] bg-[#2ead33] text-white'
-                    : 'border-gray-300 bg-white text-gray-600 hover:bg-gray-100 dark:border-zinc-700 dark:bg-[#242526] dark:text-zinc-300'
+                    : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:bg-gray-50 dark:border-zinc-700 dark:bg-[#242526] dark:text-zinc-300'
                 }`}
               >
                 {b.label}
@@ -151,7 +157,6 @@ export function SidebarDrawer({
           </div>
         </div>
 
-        {/* Scrollable Stage & Lesson List */}
         <div id="lesson-list" className="flex-1 overflow-y-auto px-2 py-3 pb-10">
           {stages.map((stage) => {
             const stageLessons = lessons.filter((lesson) => {
@@ -175,19 +180,22 @@ export function SidebarDrawer({
 
             return (
               <div key={stage.id} className="mb-4">
-                <div className="flex items-center justify-between px-2.5 py-1 text-[11.5px] font-bold tracking-wider text-gray-500 uppercase dark:text-zinc-400">
+                <div className="flex items-center justify-between px-2.5 py-1 text-[11px] font-semibold tracking-wider text-gray-500 uppercase dark:text-zinc-400">
                   <span>
                     Chặng {stage.number} · {stage.title}
                   </span>
-                  <span>
+                  <span className="font-mono text-[10.5px]">
                     {doneInStage}/{allInStage.length}
                   </span>
                 </div>
 
                 {stageLessons.map((lesson) => {
                   const isActive = lesson.id === activeLessonId;
-                  const isMastered = lesson.status === 'mastered';
-                  const isProgress = lesson.status === 'theory_done' || lesson.status === 'code_passed';
+                  const isLessonLocked = isLockedForGuest && lesson.id !== 'C01';
+                  const isMastered = !isLessonLocked && lesson.status === 'mastered';
+                  const isProgress =
+                    !isLessonLocked &&
+                    (lesson.status === 'theory_done' || lesson.status === 'code_passed');
 
                   return (
                     <button
@@ -195,35 +203,46 @@ export function SidebarDrawer({
                       type="button"
                       data-lesson-id={lesson.id}
                       onClick={() => onSelectLesson(lesson.id)}
-                      className={`lesson-item mb-0.5 flex w-full items-start gap-2 rounded-r-md border-l-[3px] px-2.5 py-2 text-left transition-colors ${
+                      className={`lesson-item mb-0.5 flex w-full items-start gap-2.5 rounded-r-md border-l-2 px-2.5 py-2 text-left transition-colors ${
                         isActive
-                          ? 'border-l-[#2ead33] bg-[#eaf7eb] font-semibold text-[#1b6e1f] dark:border-l-[#45ba4b] dark:bg-emerald-500/15 dark:text-emerald-300'
-                          : 'border-l-transparent text-gray-700 hover:bg-gray-200/70 dark:text-zinc-300 dark:hover:bg-zinc-800/80'
+                          ? 'border-l-[#2ead33] bg-emerald-50/90 font-semibold text-emerald-950 dark:border-l-[#45ba4b] dark:bg-emerald-500/12 dark:text-emerald-200'
+                          : 'border-l-transparent text-gray-700 hover:bg-gray-200/60 dark:text-zinc-300 dark:hover:bg-zinc-800/70'
                       }`}
                     >
                       <span
-                        className={`mt-0.5 inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
-                          isMastered
-                            ? 'bg-[#2ead33] text-white'
-                            : isProgress
-                              ? 'bg-amber-500 text-white'
-                              : 'border-[1.5px] border-gray-300 bg-white dark:border-zinc-600 dark:bg-zinc-800'
+                        className={`mt-1 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
+                          isLessonLocked
+                            ? 'text-gray-400 dark:text-zinc-500'
+                            : isMastered
+                              ? 'bg-[#2ead33] text-white'
+                              : isProgress
+                                ? 'border-[1.5px] border-amber-500 bg-amber-500/15'
+                                : 'border border-gray-300 bg-white dark:border-zinc-600 dark:bg-zinc-800'
                         }`}
                       >
-                        {isMastered ? '✓' : isProgress ? '◐' : ''}
+                        {isLessonLocked ? (
+                          <Lock className="h-3 w-3" strokeWidth={1.75} />
+                        ) : isMastered ? (
+                          <Check className="h-2.5 w-2.5" strokeWidth={2.75} />
+                        ) : null}
                       </span>
 
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] font-bold text-[#2ead33] dark:text-[#45ba4b]">
-                          <span>
-                            {starredLessons[lesson.id] ? '⭐ ' : ''}
-                            {lesson.id}
-                          </span>
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#2ead33] dark:text-[#45ba4b]">
+                          <span className="font-mono">{lesson.id}</span>
                           <span
-                            className={`rounded border px-1.5 py-0 text-[10px] font-bold uppercase ${getLevelBadgeClass(lesson.level)}`}
+                            className={`rounded border px-1.5 py-0 text-[9.5px] font-semibold uppercase ${getLevelBadgeClass(lesson.level)}`}
                           >
                             {lesson.level}
                           </span>
+                          {isLockedForGuest && lesson.id === 'C01' ? (
+                            <span className="rounded border border-emerald-200 bg-white px-1.5 py-0 text-[9.5px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-zinc-800 dark:text-emerald-300">
+                              Xem thử
+                            </span>
+                          ) : null}
+                          {starredLessons[lesson.id] ? (
+                            <Star className="h-3 w-3 fill-amber-400 text-amber-500" strokeWidth={1.75} />
+                          ) : null}
                         </div>
                         <div className="mt-0.5 text-[13.5px] leading-[1.42] break-words">{lesson.title}</div>
                       </div>

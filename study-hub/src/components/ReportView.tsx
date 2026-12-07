@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { ArrowRight, Check, Download, Upload } from 'lucide-react';
 import type { LearnerLocalState, LearnerProfile, Lesson, Stage } from '@/types/study';
 import { InlineCodeText } from '@/lib/highlight';
 
@@ -12,6 +13,7 @@ interface ReportViewProps {
   localState: LearnerLocalState;
   onImportState: (next: LearnerLocalState) => void;
   onJumpLesson: (lessonId: string) => void;
+  userEmail?: string | null;
 }
 
 export function ReportView({
@@ -22,6 +24,7 @@ export function ReportView({
   localState,
   onImportState,
   onJumpLesson,
+  userEmail,
 }: ReportViewProps) {
   const total = lessons.length;
   const mastered = lessons.filter((l) => l.status === 'mastered').length;
@@ -58,6 +61,7 @@ export function ReportView({
         if (typeof parsed !== 'object' || parsed === null) throw new Error('Invalid');
         onImportState({
           version: 2,
+          completedLessons: parsed.completedLessons || {},
           starredLessons: parsed.starredLessons || {},
           personalNotes: parsed.personalNotes || {},
           flashcardRatings: parsed.flashcardRatings || {},
@@ -75,10 +79,11 @@ export function ReportView({
       <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
         <div>
           <h1 className="mb-1 text-2xl font-bold tracking-tight sm:text-[1.6rem]">
-            📊 Báo Cáo Tiến Độ &amp; Hồ Sơ Năng Lực Cá Nhân
+            Báo Cáo Tiến Độ &amp; Hồ Sơ Năng Lực Cá Nhân
           </h1>
           <p className="text-sm text-gray-600 dark:text-zinc-400">
-            Cập nhật lần cuối: <strong>{profile.lastUpdated}</strong> · Mục tiêu: <strong>{profile.targetRole}</strong>
+            Tài khoản: <strong className="font-mono">{userEmail || profile.learnerName}</strong> · Mục tiêu:{' '}
+            <strong>{profile.targetRole}</strong>
           </p>
         </div>
 
@@ -87,12 +92,14 @@ export function ReportView({
             type="button"
             id="export-state-btn"
             onClick={handleExport}
-            className="min-h-[38px] rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold hover:border-[#2ead33] dark:border-zinc-700 dark:bg-[#242526]"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium hover:border-[#2ead33] hover:text-[#2ead33] dark:border-zinc-700 dark:bg-[#242526]"
           >
-            ⬇️ Xuất dữ liệu cá nhân (.json)
+            <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <span>Xuất dữ liệu (.json)</span>
           </button>
-          <label className="inline-flex min-h-[38px] cursor-pointer items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold hover:border-[#2ead33] dark:border-zinc-700 dark:bg-[#242526]">
-            ⬆️ Nhập dữ liệu (.json)
+          <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium hover:border-[#2ead33] hover:text-[#2ead33] dark:border-zinc-700 dark:bg-[#242526]">
+            <Upload className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <span>Nhập dữ liệu (.json)</span>
             <input type="file" accept="application/json" onChange={handleImportFile} className="hidden" />
           </label>
         </div>
@@ -101,8 +108,8 @@ export function ReportView({
       {/* KPIs */}
       <div className="mb-8 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-gray-200 bg-white p-4.5 dark:border-zinc-700 dark:bg-[#242526]">
-          <div className="text-xs font-bold tracking-wider text-gray-500 uppercase dark:text-zinc-400">
-            🎯 Sẵn Sàng Phỏng Vấn Junior
+          <div className="text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-zinc-400">
+            Sẵn Sàng Phỏng Vấn Junior
           </div>
           <div className="my-1.5 text-2xl font-bold text-[#2ead33] dark:text-[#45ba4b]">
             {juniorMastered} / {juniorList.length}
@@ -110,26 +117,26 @@ export function ReportView({
           <div className="text-xs text-gray-600 dark:text-zinc-300">
             Hoàn thành {juniorPct}% nhóm bài cốt lõi bắt buộc
           </div>
-          <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-zinc-800">
+          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-zinc-800">
             <div className="h-full rounded-full bg-[#2ead33]" style={{ width: `${Math.max(juniorPct, 5)}%` }} />
           </div>
         </div>
 
         <div className="rounded-xl border border-gray-200 bg-white p-4.5 dark:border-zinc-700 dark:bg-[#242526]">
-          <div className="text-xs font-bold tracking-wider text-gray-500 uppercase dark:text-zinc-400">
+          <div className="text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-zinc-400">
             Tổng Lộ Trình Junior -&gt; Senior
           </div>
           <div className="my-1.5 text-2xl font-bold">
             {mastered} / {total}
           </div>
           <div className="text-xs text-gray-600 dark:text-zinc-300">42/42 bài đã có sẵn lý thuyết chi tiết</div>
-          <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-zinc-800">
+          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-zinc-800">
             <div className="h-full rounded-full bg-[#2ead33]" style={{ width: `${Math.max(pct, 3)}%` }} />
           </div>
         </div>
 
         <div className="rounded-xl border border-gray-200 bg-white p-4.5 dark:border-zinc-700 dark:bg-[#242526]">
-          <div className="text-xs font-bold tracking-wider text-gray-500 uppercase dark:text-zinc-400">
+          <div className="text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-zinc-400">
             Phản Xạ Flashcards &amp; Quiz
           </div>
           <div className="my-1.5 text-2xl font-bold">
@@ -139,22 +146,22 @@ export function ReportView({
         </div>
 
         <div className="rounded-xl border border-gray-200 bg-white p-4.5 dark:border-zinc-700 dark:bg-[#242526]">
-          <div className="text-xs font-bold tracking-wider text-gray-500 uppercase dark:text-zinc-400">
+          <div className="text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-zinc-400">
             Bài Học Tiếp Theo Đề Xuất
           </div>
-          <div className="mt-2 text-xl font-bold">{nextLesson.id}</div>
+          <div className="mt-2 font-mono text-xl font-bold">{nextLesson.id}</div>
           <div className="line-clamp-1 text-xs text-gray-600 dark:text-zinc-300">{nextLesson.title}</div>
           <button
             type="button"
             onClick={() => onJumpLesson(nextLesson.id)}
-            className="mt-2.5 rounded-md bg-[#2ead33] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#248f28]"
+            className="mt-2.5 inline-flex items-center gap-1 rounded-md bg-[#2ead33] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#248f28]"
           >
-            Học ngay {nextLesson.id} →
+            <span>Học ngay {nextLesson.id}</span>
+            <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
           </button>
         </div>
       </div>
 
-      {/* 7 Stages */}
       <h2 className="mb-3.5 text-lg font-bold">Tiến Độ Theo 7 Chặng Kiến Thức</h2>
       <div className="mb-8 grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
         {stages.map((stage) => {
@@ -168,14 +175,14 @@ export function ReportView({
             >
               <div className="mb-1 flex items-center justify-between gap-2">
                 <strong className="text-[0.94rem]">
-                  Chặng {stage.number}: {stage.title}
+                  Chặng {stage.number} · {stage.title}
                 </strong>
-                <span className="text-xs font-bold text-[#2ead33] dark:text-[#45ba4b]">
+                <span className="font-mono text-xs font-bold text-[#2ead33] dark:text-[#45ba4b]">
                   {done}/{list.length}
                 </span>
               </div>
               <p className="mb-2.5 text-xs text-gray-500 dark:text-zinc-400">{stage.subtitle}</p>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-zinc-800">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-zinc-800">
                 <div className="h-full rounded-full" style={{ width: `${spct}%`, backgroundColor: stage.color }} />
               </div>
             </div>
@@ -183,35 +190,47 @@ export function ReportView({
         })}
       </div>
 
-      {/* Completed Log */}
-      <h2 className="mb-3.5 text-lg font-bold">Nhật Ký Các Bài Đã Chấm Điểm &amp; Mastered</h2>
+      <h2 className="mb-3.5 text-lg font-bold">Danh Sách Bài Đã Hoàn Thành ({completedLessons.length})</h2>
       <div className="space-y-3">
-        {completedLessons.map((l) => (
-          <div
-            key={l.id}
-            className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5 dark:border-zinc-700 dark:bg-[#242526]"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <strong className="text-base">
-                {l.id} — {l.title}
-              </strong>
-              <span className="rounded-full border border-[#2ead33] bg-[#e6f6e6] px-3 py-0.5 text-xs font-bold text-[#114214] dark:border-[#45ba4b] dark:bg-emerald-500/15 dark:text-emerald-200">
-                ✓ Mastered · {l.myReport?.completedAt || ''}
-              </span>
+        {completedLessons.map((l) => {
+          const completedTs = localState.completedLessons[l.id];
+          const completedLabel =
+            l.myReport?.completedAt ||
+            (completedTs ? new Date(completedTs).toLocaleDateString('vi-VN') : '');
+          return (
+            <div
+              key={l.id}
+              className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5 dark:border-zinc-700 dark:bg-[#242526]"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <strong className="text-base">
+                  {l.id} — {l.title}
+                </strong>
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-0.5 text-xs font-semibold text-emerald-900 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-200">
+                  <Check className="h-3 w-3" strokeWidth={2.5} />
+                  <span>{completedLabel ? `Hoàn thành · ${completedLabel}` : 'Hoàn thành'}</span>
+                </span>
+              </div>
+              {l.myReport ? (
+                <>
+                  <p className="my-2 text-sm text-gray-600 dark:text-zinc-300">
+                    <strong>Điểm phỏng vấn:</strong> {l.myReport.interviewScore} &nbsp;|&nbsp;{' '}
+                    <strong>Kết quả Test:</strong> {l.myReport.testRunSummary}
+                  </p>
+                  <p className="m-0 text-sm">
+                    <InlineCodeText text={l.myReport.yourTakeaway} />
+                  </p>
+                </>
+              ) : null}
             </div>
-            {l.myReport ? (
-              <>
-                <p className="my-2 text-sm text-gray-600 dark:text-zinc-300">
-                  <strong>Điểm phỏng vấn:</strong> {l.myReport.interviewScore} &nbsp;|&nbsp;{' '}
-                  <strong>Kết quả Test:</strong> {l.myReport.testRunSummary}
-                </p>
-                <p className="m-0 text-sm">
-                  <InlineCodeText text={l.myReport.yourTakeaway} />
-                </p>
-              </>
-            ) : null}
+          );
+        })}
+
+        {completedLessons.length === 0 ? (
+          <div className="rounded-xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500 dark:border-zinc-700 dark:bg-[#242526] dark:text-zinc-400">
+            Bạn chưa đánh dấu hoàn thành bài học nào. Hãy bắt đầu từ Bài C01 và bấm hoàn thành sau khi nắm chắc Bước 4.
           </div>
-        ))}
+        ) : null}
       </div>
     </div>
   );

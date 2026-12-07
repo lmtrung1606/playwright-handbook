@@ -19,7 +19,7 @@
 *Mục tiêu: Hiểu tận gốc kiến trúc Playwright, TypeScript/async thiết yếu và lý do Playwright không cần `sleep`.*
 
 - [x] [Junior] **C01 — Manual vs Automation & Cấu trúc 3 phần của Test** (`One test = One behavior`, `AAA Pattern`, `Automation ROI`, `Strict Mode`)
-- [ ] [Junior] **C02 — Kiến trúc Browser · BrowserContext · Page & Test Isolation** (Cô lập `cookies`/`localStorage`, multi-user với `browser.newContext()`, WebSocket/CDP vs WebDriver)
+- [~] [Junior] **C02 — Kiến trúc Browser · BrowserContext · Page & Test Isolation** (Cô lập `cookies`/`localStorage`, multi-user với `browser.newContext()`, WebSocket/CDP vs WebDriver)
 - [ ] [Junior] **C03 — TypeScript thiết yếu, async/await & JS Event Loop cho QA** (`Promise`, `async/await`, `for...of` vs `forEach`, `interface/type`, `Microtask` vs `Timer`)
 - [ ] [Junior] **C04 — Cơ chế Auto-waiting & 6 bước Actionability Checks** (`Attached`, `Visible`, `Stable`, `Receives Events` / `inert` 1.65, `Enabled`, `Editable`; cấm `waitForTimeout`)
 - [ ] [Junior] **C05 — Tổ chức Test & Các Modifiers dễ nhầm (step, only, skip, fixme, slow)** (`test.describe`, `test.step`, `test.only` + `forbidOnly`, phân biệt `skip` vs `fixme`)

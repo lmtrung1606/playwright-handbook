@@ -1,6 +1,22 @@
 'use client';
 
 import React, { useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Award,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  Lightbulb,
+  Lock,
+  RotateCcw,
+  Star,
+  Terminal,
+  XCircle,
+} from 'lucide-react';
 import type { Lesson, LessonLevel, Stage } from '@/types/study';
 import { HighlightedCode, InlineCodeText } from '@/lib/highlight';
 
@@ -15,12 +31,19 @@ interface HandbookViewProps {
   personalNote: string;
   onChangeNote: (val: string) => void;
   onJumpLesson: (id: string) => void;
+  isUnlocked: boolean;
+  isSelfCompleted: boolean;
+  completedAt?: string | null;
+  isCodeMastered: boolean;
+  onToggleComplete: () => void;
+  onRequireAuth: () => void;
+  userEmail?: string | null;
 }
 
 function getLevelLabel(level: LessonLevel) {
-  if (level === 'junior') return '🎯 Junior Core';
-  if (level === 'middle') return '⚡ Middle';
-  return '🧠 Senior';
+  if (level === 'junior') return 'Junior Core';
+  if (level === 'middle') return 'Middle';
+  return 'Senior';
 }
 
 export function HandbookView({
@@ -34,37 +57,54 @@ export function HandbookView({
   personalNote,
   onChangeNote,
   onJumpLesson,
+  isUnlocked,
+  isSelfCompleted,
+  completedAt,
+  isCodeMastered,
+  onToggleComplete,
+  onRequireAuth,
+  userEmail,
 }: HandbookViewProps) {
   const [copiedPrompt, setCopiedPrompt] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
   const [revealedQA, setRevealedQA] = useState<Record<string, boolean>>({});
 
   const t = lesson.deepTheory;
+  const isLessonCompleted = lesson.status === 'mastered' || isSelfCompleted || isCodeMastered;
 
-  const statusMeta =
-    lesson.status === 'mastered'
+  const statusMeta = !isUnlocked
+    ? {
+        label: 'Bài xem thử miễn phí',
+        isDone: false,
+        cls: 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-200',
+      }
+    : isLessonCompleted
       ? {
-          label: '✓ Mastered',
-          cls: 'border-[#2ead33] bg-[#e6f6e6] text-[#114214] dark:border-[#45ba4b] dark:bg-emerald-500/15 dark:text-emerald-200',
+          label: isCodeMastered ? 'Mastered (Code + Lý thuyết)' : 'Đã hoàn thành',
+          isDone: true,
+          cls: 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-200',
         }
       : lesson.status === 'theory_done' || lesson.status === 'code_passed'
         ? {
-            label: '◐ Đang học',
-            cls: 'border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200',
+            label: 'Đang học',
+            isDone: false,
+            cls: 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200',
           }
         : {
-            label: 'Chưa học',
-            cls: 'border-gray-300 bg-gray-100 text-gray-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400',
+            label: 'Chưa hoàn thành',
+            isDone: false,
+            cls: 'border-gray-200 bg-gray-100 text-gray-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400',
           };
 
   const tocItems = [
     { id: 'sec-hero', label: 'Tổng quan & Từ khóa' },
-    ...(lesson.myReport ? [{ id: 'sec-report', label: '🏆 Report của tôi' }] : []),
+    ...(lesson.myReport ? [{ id: 'sec-report', label: 'Report kết quả của tôi' }] : []),
     { id: 'sec-step1', label: 'Bước 1 · Bản chất' },
     { id: 'sec-step2', label: 'Bước 2 · Giải phẫu Code' },
     { id: 'sec-step3', label: 'Bước 3 · Đúng vs Sai' },
-    { id: 'sec-step4', label: 'Bước 4 · Hỏi xoáy 10/10' },
-    { id: 'sec-notes', label: '📝 Ghi chú riêng' },
+    { id: 'sec-step4', label: 'Bước 4 · Câu hỏi phỏng vấn' },
+    { id: 'sec-complete', label: 'Hoàn thành bài học' },
+    { id: 'sec-notes', label: 'Ghi chú riêng' },
   ];
 
   const handleCopyPrompt = () => {
@@ -80,38 +120,51 @@ export function HandbookView({
     setTimeout(() => setCopiedCode(false), 1500);
   };
 
+  const handleCompleteClick = () => {
+    if (!isUnlocked) {
+      onRequireAuth();
+      return;
+    }
+    if (isCodeMastered) return;
+    onToggleComplete();
+  };
+
   return (
     <>
       <article className="mx-auto w-full max-w-[880px] min-w-0 px-4 pt-6 pb-28 sm:px-8 lg:pt-9 xl:px-11">
         {/* Hero */}
-        <div id="sec-hero" className="mb-7 scroll-mt-20 border-b border-gray-200 pb-6 dark:border-[#2b2d30]">
+        <div id="sec-hero" className="mb-7 scroll-mt-20 border-b border-gray-200/80 pb-6 dark:border-[#2b2d30]">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md border border-[#a6dfa8] bg-[#eaf7eb] px-2.5 py-1 text-xs font-bold text-[#1b6e1f] dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300">
-                Chặng {stage.number}: {stage.title}
+              <span className="rounded-md border border-emerald-200 bg-emerald-50/80 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+                Chặng {stage.number} · {stage.title}
               </span>
-              <span className="rounded-md border border-gray-300 bg-gray-100 px-2.5 py-1 text-xs font-bold text-gray-800 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+              <span className="rounded-md border border-gray-200 bg-gray-100/80 px-2.5 py-0.5 text-xs font-semibold text-gray-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                 {getLevelLabel(lesson.level)}
               </span>
             </div>
-            <span className={`rounded-full border px-3 py-0.5 text-xs font-bold ${statusMeta.cls}`}>
+            <span
+              id="lesson-status-pill"
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusMeta.cls}`}
+            >
+              {statusMeta.isDone ? <Check className="h-3 w-3" strokeWidth={2.5} /> : null}
               {statusMeta.label}
             </span>
           </div>
 
-          <h1 className="lesson-title mb-3 text-2xl leading-[1.32] font-bold tracking-tight break-words sm:text-[1.9rem]">
+          <h1 className="lesson-title mb-3 text-2xl leading-[1.32] font-bold tracking-tight break-words sm:text-[1.85rem]">
             {lesson.id} — {lesson.title}
           </h1>
 
-          <p className="mb-4 text-[1.02rem] leading-[1.75] text-gray-600 dark:text-zinc-300">
+          <p className="mb-4 text-[1.01rem] leading-[1.75] text-gray-600 dark:text-zinc-300">
             <InlineCodeText text={lesson.oneLiner} />
           </p>
 
-          <div className="mb-4 flex flex-wrap gap-1.5">
+          <div className="mb-5 flex flex-wrap gap-1.5">
             {lesson.keywords.map((kw) => (
               <span
                 key={kw}
-                className="rounded-md border border-gray-300 bg-gray-100 px-2.5 py-1 font-mono text-xs text-gray-800 break-all sm:break-normal dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                className="rounded-md border border-gray-200 bg-gray-50 px-2.5 py-1 font-mono text-xs text-gray-700 break-all sm:break-normal dark:border-zinc-700 dark:bg-zinc-800/90 dark:text-zinc-200"
               >
                 {kw}
               </span>
@@ -121,26 +174,61 @@ export function HandbookView({
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
+              id="toggle-complete-hero-btn"
+              onClick={handleCompleteClick}
+              disabled={isUnlocked && isCodeMastered}
+              className={`inline-flex min-h-[38px] items-center gap-2 rounded-md px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
+                isLessonCompleted && isUnlocked
+                  ? 'border border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100/70 disabled:cursor-default dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-200'
+                  : 'bg-[#2ead33] text-white hover:bg-[#248f28]'
+              }`}
+            >
+              <CheckCircle2 className="h-4 w-4" strokeWidth={1.9} />
+              <span>
+                {!isUnlocked
+                  ? 'Đăng nhập để lưu hoàn thành'
+                  : isCodeMastered
+                    ? `Đã Mastered bài ${lesson.id}`
+                    : isLessonCompleted
+                      ? `Đã hoàn thành ${lesson.id}`
+                      : `Đánh dấu hoàn thành ${lesson.id}`}
+              </span>
+            </button>
+
+            <button
+              type="button"
               id="copy-learn-prompt-btn"
               onClick={handleCopyPrompt}
-              className="min-h-[38px] rounded-md bg-[#2ead33] px-3.5 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#248f28]"
+              className="inline-flex min-h-[38px] items-center gap-2 rounded-md border border-gray-200 bg-white px-3.5 py-1.5 text-[13px] font-medium text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50 dark:border-zinc-700 dark:bg-[#242526] dark:text-gray-200"
             >
-              {copiedPrompt
-                ? '✓ Đã copy lệnh — Dán vào khung chat AI nhé!'
-                : `🤖 Copy lệnh học & làm bài ${lesson.id}`}
+              {copiedPrompt ? (
+                <>
+                  <Check className="h-4 w-4 text-[#2ead33]" strokeWidth={2} />
+                  <span>Đã copy lệnh học</span>
+                </>
+              ) : (
+                <>
+                  <Terminal className="h-4 w-4" strokeWidth={1.75} />
+                  <span>Copy lệnh thực hành {lesson.id}</span>
+                </>
+              )}
             </button>
 
             <button
               type="button"
               id="toggle-star-btn"
-              onClick={onToggleStar}
-              className={`min-h-[38px] rounded-md border px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
-                isStarred
-                  ? 'border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200'
-                  : 'border-gray-300 bg-white text-gray-800 hover:border-[#2ead33] hover:text-[#2ead33] dark:border-zinc-700 dark:bg-[#242526] dark:text-gray-200'
+              onClick={() => (isUnlocked ? onToggleStar() : onRequireAuth())}
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md border px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+                isStarred && isUnlocked
+                  ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200'
+                  : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50 dark:border-zinc-700 dark:bg-[#242526] dark:text-gray-200'
               }`}
             >
-              {isStarred ? '⭐ Đã đánh dấu quan trọng' : '☆ Đánh dấu cần ôn kỹ'}
+              <Star
+                className={`h-3.5 w-3.5 ${isStarred && isUnlocked ? 'fill-amber-400 text-amber-500' : 'text-gray-400'}`}
+                strokeWidth={1.75}
+              />
+              <span>{isStarred && isUnlocked ? 'Đã lưu ôn kỹ' : 'Lưu cần ôn kỹ'}</span>
             </button>
           </div>
         </div>
@@ -149,37 +237,38 @@ export function HandbookView({
         {lesson.myReport ? (
           <div
             id="sec-report"
-            className="mb-8 scroll-mt-20 rounded-lg border border-[#2ead33] border-l-[5px] bg-[#e6f6e6] p-5 dark:border-[#45ba4b] dark:bg-emerald-500/12"
+            className="mb-8 scroll-mt-20 rounded-lg border border-emerald-200 border-l-4 border-l-[#2ead33] bg-emerald-50/60 p-5 dark:border-emerald-500/30 dark:border-l-[#45ba4b] dark:bg-emerald-500/10"
           >
-            <h2 className="mb-3 text-lg font-bold text-[#114214] dark:text-emerald-200">
-              🏆 Report Kết Quả Học Tập Của Tôi ({lesson.id})
+            <h2 className="mb-3 flex items-center gap-2 text-base font-bold text-emerald-950 dark:text-emerald-200">
+              <Award className="h-4 w-4 text-[#2ead33] dark:text-[#45ba4b]" strokeWidth={2} />
+              <span>Report Kết Quả Thực Hành Code ({lesson.id})</span>
             </h2>
             <div className="mb-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              <div className="rounded-md border border-gray-200 bg-white p-3 dark:border-zinc-700 dark:bg-[#242526]">
-                <div className="text-[11px] font-bold tracking-wider text-gray-500 uppercase dark:text-zinc-400">
+              <div className="rounded-md border border-gray-200/80 bg-white p-3 dark:border-zinc-700 dark:bg-[#242526]">
+                <div className="text-[11px] font-semibold tracking-wider text-gray-500 uppercase dark:text-zinc-400">
                   Điểm Hỏi Xoáy Phỏng Vấn
                 </div>
                 <div className="mt-1 text-[15px] font-bold">{lesson.myReport.interviewScore}</div>
               </div>
-              <div className="rounded-md border border-gray-200 bg-white p-3 dark:border-zinc-700 dark:bg-[#242526]">
-                <div className="text-[11px] font-bold tracking-wider text-gray-500 uppercase dark:text-zinc-400">
+              <div className="rounded-md border border-gray-200/80 bg-white p-3 dark:border-zinc-700 dark:bg-[#242526]">
+                <div className="text-[11px] font-semibold tracking-wider text-gray-500 uppercase dark:text-zinc-400">
                   Kết Quả Chạy Playwright
                 </div>
                 <div className="mt-1 text-[15px] font-bold">{lesson.myReport.testRunSummary}</div>
               </div>
-              <div className="rounded-md border border-gray-200 bg-white p-3 dark:border-zinc-700 dark:bg-[#242526]">
-                <div className="text-[11px] font-bold tracking-wider text-gray-500 uppercase dark:text-zinc-400">
+              <div className="rounded-md border border-gray-200/80 bg-white p-3 dark:border-zinc-700 dark:bg-[#242526]">
+                <div className="text-[11px] font-semibold tracking-wider text-gray-500 uppercase dark:text-zinc-400">
                   Hoàn Thành Lúc
                 </div>
                 <div className="mt-1 text-[15px] font-bold">{lesson.myReport.completedAt}</div>
               </div>
             </div>
-            <p className="mb-1.5 text-[0.94rem]">
+            <p className="mb-1.5 text-[0.93rem]">
               <strong>Đúc kết cá nhân:</strong> <InlineCodeText text={lesson.myReport.yourTakeaway} />
             </p>
             <p className="text-xs text-gray-600 dark:text-zinc-400">
               File bài làm:{' '}
-              <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono dark:bg-zinc-800">
+              <code className="rounded border border-gray-200 bg-white px-1.5 py-0.5 font-mono dark:border-zinc-700 dark:bg-zinc-800">
                 {lesson.myReport.exerciseFile}
               </code>
             </p>
@@ -188,20 +277,25 @@ export function HandbookView({
 
         {/* Bước 1: Mental Model */}
         <section id="sec-step1" className="mb-9 scroll-mt-20">
-          <h2 className="mb-4 flex flex-wrap items-center gap-2.5 border-b border-gray-200 pb-2.5 text-xl font-bold dark:border-[#2b2d30]">
-            <span className="rounded bg-[#2ead33] px-2.5 py-0.5 text-xs font-bold text-white uppercase">Bước 1</span>
+          <h2 className="mb-4 flex flex-wrap items-center gap-2.5 border-b border-gray-200/80 pb-2.5 text-xl font-bold dark:border-[#2b2d30]">
+            <span className="rounded bg-[#2ead33] px-2 py-0.5 text-[11px] font-bold tracking-wide text-white uppercase">
+              Bước 1
+            </span>
             <span>Hiểu Bản Chất Cực Dễ (Mental Model)</span>
           </h2>
 
-          <div className="mb-5 rounded-r-lg border-l-[5px] border-l-[#009400] bg-[#e6f6e6] px-4 py-3.5 text-[0.96rem] leading-[1.78] text-[#003100] dark:border-l-[#45ba4b] dark:bg-emerald-500/15 dark:text-emerald-100">
-            <span className="mb-1 block text-xs font-bold tracking-wider uppercase">💡 Ví dụ liên tưởng dễ nhớ:</span>
+          <div className="mb-5 rounded-r-lg border-l-4 border-l-[#2ead33] bg-emerald-50/70 px-4 py-3.5 text-[0.95rem] leading-[1.78] text-gray-800 dark:border-l-[#45ba4b] dark:bg-emerald-500/10 dark:text-zinc-200">
+            <span className="mb-1 flex items-center gap-1.5 text-xs font-bold tracking-wider text-emerald-800 uppercase dark:text-emerald-300">
+              <Lightbulb className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+              <span>Ví dụ liên tưởng dễ nhớ</span>
+            </span>
             <InlineCodeText text={t.analogy} />
           </div>
 
           {t.whyItMatters.length > 0 ? (
             <div className="mb-4">
-              <strong className="text-[0.96rem]">Vì sao kiến thức này quan trọng khi đi làm &amp; phỏng vấn?</strong>
-              <ul className="mt-1.5 list-disc space-y-1.5 pl-5 text-[0.95rem] text-gray-700 dark:text-zinc-300">
+              <strong className="text-[0.95rem]">Vì sao kiến thức này quan trọng khi đi làm &amp; phỏng vấn?</strong>
+              <ul className="mt-1.5 list-disc space-y-1.5 pl-5 text-[0.94rem] text-gray-700 dark:text-zinc-300">
                 {t.whyItMatters.map((w, i) => (
                   <li key={i}>
                     <InlineCodeText text={w} />
@@ -215,12 +309,12 @@ export function HandbookView({
             {t.coreMechanics.map((m, i) => (
               <div
                 key={i}
-                className="min-w-0 rounded-lg border border-gray-200 border-l-4 border-l-[#2ead33] bg-[#f6f8fa] p-3.5 sm:px-4 dark:border-[#2b2d30] dark:border-l-[#45ba4b] dark:bg-[#18191a]"
+                className="min-w-0 rounded-lg border border-gray-200/80 border-l-[3px] border-l-[#2ead33] bg-[#f8f9fb] p-3.5 sm:px-4 dark:border-[#2b2d30] dark:border-l-[#45ba4b] dark:bg-[#18191a]"
               >
-                <div className="mb-1 text-[0.98rem] font-bold">
+                <div className="mb-1 text-[0.97rem] font-bold">
                   <InlineCodeText text={m.term} />
                 </div>
-                <p className="m-0 text-[0.94rem] leading-[1.72] text-gray-700 dark:text-zinc-300">
+                <p className="m-0 text-[0.93rem] leading-[1.72] text-gray-600 dark:text-zinc-300">
                   <InlineCodeText text={m.detail} />
                 </p>
               </div>
@@ -230,24 +324,36 @@ export function HandbookView({
 
         {/* Bước 2: Code Walkthrough */}
         <section id="sec-step2" className="mb-9 scroll-mt-20">
-          <h2 className="mb-3 flex flex-wrap items-center gap-2.5 border-b border-gray-200 pb-2.5 text-xl font-bold dark:border-[#2b2d30]">
-            <span className="rounded bg-[#2ead33] px-2.5 py-0.5 text-xs font-bold text-white uppercase">Bước 2</span>
+          <h2 className="mb-3 flex flex-wrap items-center gap-2.5 border-b border-gray-200/80 pb-2.5 text-xl font-bold dark:border-[#2b2d30]">
+            <span className="rounded bg-[#2ead33] px-2 py-0.5 text-[11px] font-bold tracking-wide text-white uppercase">
+              Bước 2
+            </span>
             <span>Giải Phẫu Cú Pháp &amp; Code Thực Tế</span>
           </h2>
-          <p className="mb-3 text-[0.95rem] text-gray-600 dark:text-zinc-300">
+          <p className="mb-3 text-[0.94rem] text-gray-600 dark:text-zinc-300">
             <InlineCodeText text={t.codeWalkthrough.caption} />
           </p>
 
-          <div className="max-w-full overflow-hidden rounded-lg border border-gray-300 bg-[#1e2127] shadow-xs dark:border-zinc-700 dark:bg-[#121316]">
-            <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#282c34] px-3.5 py-2 text-xs font-semibold text-slate-300 dark:bg-[#1e2025]">
-              <span>Playwright {playwrightVersion} · TypeScript</span>
+          <div className="max-w-full overflow-hidden rounded-lg border border-gray-200 bg-[#1e2127] dark:border-zinc-700 dark:bg-[#121316]">
+            <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#282c34] px-3.5 py-2 text-xs font-medium text-slate-300 dark:bg-[#1e2025]">
+              <span className="font-mono">Playwright {playwrightVersion} · TypeScript</span>
               <button
                 type="button"
                 id="copy-code-btn"
                 onClick={handleCopyCode}
-                className="shrink-0 rounded border border-white/20 bg-white/5 px-2.5 py-1 text-xs font-semibold text-slate-100 hover:border-[#45ba4b] hover:bg-[#2ead33]/30"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-medium text-slate-100 hover:border-[#45ba4b] hover:bg-[#2ead33]/25"
               >
-                {copiedCode ? 'Đã copy ✓' : 'Copy code'}
+                {copiedCode ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-400" strokeWidth={2} />
+                    <span>Đã copy</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    <span>Copy code</span>
+                  </>
+                )}
               </button>
             </div>
             <pre className="code-block m-0 max-w-full overflow-x-auto p-4 font-mono text-[0.85rem] leading-[1.7] text-[#f8f8f2]">
@@ -260,33 +366,35 @@ export function HandbookView({
 
         {/* Bước 3: Anti-patterns */}
         <section id="sec-step3" className="mb-9 scroll-mt-20">
-          <h2 className="mb-4 flex flex-wrap items-center gap-2.5 border-b border-gray-200 pb-2.5 text-xl font-bold dark:border-[#2b2d30]">
-            <span className="rounded bg-[#2ead33] px-2.5 py-0.5 text-xs font-bold text-white uppercase">Bước 3</span>
+          <h2 className="mb-4 flex flex-wrap items-center gap-2.5 border-b border-gray-200/80 pb-2.5 text-xl font-bold dark:border-[#2b2d30]">
+            <span className="rounded bg-[#2ead33] px-2 py-0.5 text-[11px] font-bold tracking-wide text-white uppercase">
+              Bước 3
+            </span>
             <span>Đối Chiếu ĐÚNG vs SAI (Tránh Bẫy Phỏng Vấn)</span>
           </h2>
 
           <div className="space-y-4">
             {t.antiPatterns.map((ap, i) => (
-              <div
-                key={i}
-                className="overflow-hidden rounded-lg border border-gray-300 dark:border-zinc-700"
-              >
+              <div key={i} className="overflow-hidden rounded-lg border border-gray-200 dark:border-zinc-700">
                 <div className="grid grid-cols-1 md:grid-cols-2">
-                  <div className="border-b border-gray-300 bg-[#ffebec] p-4 text-[0.93rem] leading-[1.68] text-[#4b1113] md:border-r md:border-b-0 dark:border-zinc-700 dark:bg-rose-500/14 dark:text-rose-200">
-                    <span className="mb-1 block text-xs font-bold tracking-wide uppercase">
-                      ❌ Cách làm sai / Dễ bị trừ điểm
+                  <div className="border-b border-gray-200 bg-rose-50/70 p-4 text-[0.92rem] leading-[1.68] text-rose-950 md:border-r md:border-b-0 dark:border-zinc-700 dark:bg-rose-500/10 dark:text-rose-200">
+                    <span className="mb-1.5 flex items-center gap-1.5 text-xs font-bold tracking-wide text-rose-700 uppercase dark:text-rose-300">
+                      <XCircle className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+                      <span>Cách làm sai / Dễ bị trừ điểm</span>
                     </span>
                     <InlineCodeText text={ap.bad} />
                   </div>
-                  <div className="bg-[#e6f6e6] p-4 text-[0.93rem] leading-[1.68] text-[#114214] dark:bg-emerald-500/14 dark:text-emerald-200">
-                    <span className="mb-1 block text-xs font-bold tracking-wide uppercase">
-                      ✅ Tư duy chuẩn SDET
+                  <div className="bg-emerald-50/70 p-4 text-[0.92rem] leading-[1.68] text-emerald-950 dark:bg-emerald-500/10 dark:text-emerald-200">
+                    <span className="mb-1.5 flex items-center gap-1.5 text-xs font-bold tracking-wide text-emerald-800 uppercase dark:text-emerald-300">
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+                      <span>Tư duy chuẩn SDET</span>
                     </span>
                     <InlineCodeText text={ap.good} />
                   </div>
                 </div>
-                <div className="border-t border-gray-200 bg-[#f6f8fa] px-4 py-3 text-[0.9rem] text-gray-700 dark:border-zinc-700 dark:bg-[#18191a] dark:text-zinc-300">
-                  <strong>🔍 Bản chất kỹ thuật:</strong> <InlineCodeText text={ap.reason} />
+                <div className="border-t border-gray-200/80 bg-[#f8f9fb] px-4 py-3 text-[0.89rem] text-gray-700 dark:border-zinc-700 dark:bg-[#18191a] dark:text-zinc-300">
+                  <strong className="text-gray-900 dark:text-gray-100">Bản chất kỹ thuật:</strong>{' '}
+                  <InlineCodeText text={ap.reason} />
                 </div>
               </div>
             ))}
@@ -295,8 +403,10 @@ export function HandbookView({
 
         {/* Bước 4: Interview Q&A */}
         <section id="sec-step4" className="mb-9 scroll-mt-20">
-          <h2 className="mb-3 flex flex-wrap items-center gap-2.5 border-b border-gray-200 pb-2.5 text-xl font-bold dark:border-[#2b2d30]">
-            <span className="rounded bg-[#2ead33] px-2.5 py-0.5 text-xs font-bold text-white uppercase">Bước 4</span>
+          <h2 className="mb-3 flex flex-wrap items-center gap-2.5 border-b border-gray-200/80 pb-2.5 text-xl font-bold dark:border-[#2b2d30]">
+            <span className="rounded bg-[#2ead33] px-2 py-0.5 text-[11px] font-bold tracking-wide text-white uppercase">
+              Bước 4
+            </span>
             <span>Câu Trả Lời Phỏng Vấn Mẫu Ăn Điểm 10/10</span>
           </h2>
           <p className="mb-3 text-sm text-gray-500 dark:text-zinc-400">
@@ -310,21 +420,29 @@ export function HandbookView({
               return (
                 <div
                   key={qaKey}
-                  className="rounded-lg border border-gray-300 bg-[#f6f8fa] p-4 dark:border-zinc-700 dark:bg-[#18191a]"
+                  className="rounded-lg border border-gray-200 bg-[#f8f9fb] p-4 dark:border-zinc-700 dark:bg-[#18191a]"
                 >
-                  <div className="mb-3 text-[0.98rem] leading-[1.65] font-bold">
-                    ❓ Câu hỏi {i + 1}: <InlineCodeText text={qa.q} />
+                  <div className="mb-3 text-[0.97rem] leading-[1.65] font-semibold">
+                    <span className="mr-1.5 font-mono text-xs font-bold text-[#2ead33] uppercase dark:text-[#45ba4b]">
+                      Q{i + 1}.
+                    </span>
+                    <InlineCodeText text={qa.q} />
                   </div>
                   <button
                     type="button"
                     onClick={() => setRevealedQA((prev) => ({ ...prev, [qaKey]: !isOpen }))}
-                    className="min-h-[36px] rounded-md bg-[#2ead33] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#248f28]"
+                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-gray-300 bg-white px-3 py-1 text-xs font-semibold text-gray-800 hover:border-[#2ead33] hover:text-[#2ead33] dark:border-zinc-600 dark:bg-[#242526] dark:text-gray-200"
                   >
-                    {isOpen ? 'Ẩn câu trả lời' : 'Hiện câu trả lời mẫu'}
+                    <span>{isOpen ? 'Ẩn câu trả lời' : 'Hiện câu trả lời mẫu'}</span>
+                    {isOpen ? (
+                      <ChevronUp className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    ) : (
+                      <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    )}
                   </button>
                   {isOpen ? (
-                    <div className="mt-3 border-t border-dashed border-gray-300 pt-3 text-[0.95rem] leading-[1.78] text-gray-700 dark:border-zinc-700 dark:text-zinc-300">
-                      <strong>💬 Trả lời mẫu ghi điểm:</strong>
+                    <div className="mt-3 border-t border-gray-200 pt-3 text-[0.94rem] leading-[1.78] text-gray-700 dark:border-zinc-700 dark:text-zinc-300">
+                      <strong className="text-gray-900 dark:text-gray-100">Trả lời mẫu ghi điểm:</strong>
                       <br />
                       <InlineCodeText text={qa.a} />
                     </div>
@@ -335,33 +453,131 @@ export function HandbookView({
           </div>
         </section>
 
-        {/* Personal Notes */}
-        <section id="sec-notes" className="mb-9 scroll-mt-20">
-          <h2 className="mb-3 border-b border-gray-200 pb-2 text-xl font-bold dark:border-[#2b2d30]">
-            📝 Ghi Chú Riêng Của Tôi ({lesson.id})
-          </h2>
-          <textarea
-            id="personal-note-input"
-            value={personalNote}
-            onChange={(e) => onChangeNote(e.target.value)}
-            placeholder={`Gõ tóm tắt theo ý hiểu của riêng bạn hoặc câu chuyện dự án liên quan tới ${lesson.id}... (Tự động lưu trên trình duyệt)`}
-            className="min-h-[96px] w-full rounded-lg border border-gray-300 bg-[#f6f8fa] p-3.5 text-[0.93rem] leading-[1.65] outline-none focus:border-[#2ead33] dark:border-zinc-700 dark:bg-[#18191a]"
-          />
-          <div className="mt-1 text-xs text-gray-500 dark:text-zinc-400">
-            {personalNote ? '✓ Đã lưu tự động vào thiết bị này' : 'Tự động lưu ngay khi bạn gõ.'}
+        {/* Lesson Completion Checkpoint Card */}
+        <section
+          id="sec-complete"
+          className={`mb-9 scroll-mt-20 rounded-xl border p-5 transition-colors ${
+            isLessonCompleted && isUnlocked
+              ? 'border-emerald-200 bg-emerald-50/70 dark:border-emerald-500/30 dark:bg-emerald-500/10'
+              : 'border-gray-200 bg-[#f8f9fb] dark:border-zinc-700 dark:bg-[#18191a]'
+          }`}
+        >
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="text-base font-bold">
+                {isLessonCompleted && isUnlocked
+                  ? `Bạn đã hoàn thành bài ${lesson.id}`
+                  : `Xác nhận nắm vững bài ${lesson.id}`}
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-gray-600 dark:text-zinc-400">
+                {!isUnlocked
+                  ? 'Đăng nhập bằng Gmail và nhận phê duyệt từ Admin để lưu trạng thái hoàn thành bài học trên mọi thiết bị.'
+                  : isLessonCompleted
+                    ? completedAt
+                      ? `Đã lưu vào hồ sơ Gmail (${userEmail}) lúc ${new Date(completedAt).toLocaleString('vi-VN')}.`
+                      : 'Bài học này đã được ghi nhận hoàn thành trong lộ trình của bạn.'
+                    : 'Trước khi bấm hoàn thành, hãy chắc chắn bạn đã tự diễn đạt trôi chảy các câu hỏi phỏng vấn ở Bước 4 mà không cần nhìn đáp án.'}
+              </p>
+            </div>
+
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              {!isUnlocked ? (
+                <button
+                  type="button"
+                  id="mark-lesson-complete-btn"
+                  onClick={onRequireAuth}
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#2ead33] px-4 py-2 text-xs font-semibold text-white hover:bg-[#248f28]"
+                >
+                  <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <span>Đăng nhập để hoàn thành</span>
+                </button>
+              ) : isLessonCompleted ? (
+                <>
+                  {!isCodeMastered ? (
+                    <button
+                      type="button"
+                      id="mark-lesson-complete-btn"
+                      onClick={onToggleComplete}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-xs font-medium text-gray-700 hover:border-gray-300 hover:bg-gray-50 dark:border-zinc-700 dark:bg-[#242526] dark:text-zinc-200"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      <span>Đánh dấu cần học lại</span>
+                    </button>
+                  ) : null}
+                  {nextLesson ? (
+                    <button
+                      type="button"
+                      onClick={() => onJumpLesson(nextLesson.id)}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#2ead33] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#248f28]"
+                    >
+                      <span>Học tiếp {nextLesson.id}</span>
+                      <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    </button>
+                  ) : null}
+                </>
+              ) : (
+                <button
+                  type="button"
+                  id="mark-lesson-complete-btn"
+                  onClick={onToggleComplete}
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#2ead33] px-4 py-2 text-xs font-semibold text-white hover:bg-[#248f28]"
+                >
+                  <CheckCircle2 className="h-4 w-4" strokeWidth={1.9} />
+                  <span>Đánh dấu hoàn thành bài {lesson.id}</span>
+                </button>
+              )}
+            </div>
           </div>
         </section>
 
+        {/* Personal Notes */}
+        <section id="sec-notes" className="mb-9 scroll-mt-20">
+          <h2 className="mb-3 border-b border-gray-200/80 pb-2 text-lg font-bold dark:border-[#2b2d30]">
+            Ghi Chú Riêng Của Tôi ({lesson.id})
+          </h2>
+          {isUnlocked ? (
+            <>
+              <textarea
+                id="personal-note-input"
+                value={personalNote}
+                onChange={(e) => onChangeNote(e.target.value)}
+                placeholder={`Gõ tóm tắt theo ý hiểu của riêng bạn hoặc ví dụ dự án liên quan tới ${lesson.id}...`}
+                className="min-h-[96px] w-full rounded-lg border border-gray-200 bg-[#f8f9fb] p-3.5 text-[0.93rem] leading-[1.65] outline-none focus:border-[#2ead33] dark:border-zinc-700 dark:bg-[#18191a]"
+              />
+              <div className="mt-1 text-xs text-gray-500 dark:text-zinc-400">
+                {personalNote
+                  ? `Đã đồng bộ tự động vào tài khoản ${userEmail}`
+                  : `Tự động lưu theo tài khoản ${userEmail} ngay khi bạn gõ.`}
+              </div>
+            </>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-[#f8f9fb] p-4 text-xs text-gray-600 dark:border-zinc-700 dark:bg-[#18191a] dark:text-zinc-400">
+              <span>Đăng nhập bằng Gmail để viết ghi chú cá nhân cho từng bài và đồng bộ giữa các thiết bị.</span>
+              <button
+                type="button"
+                onClick={onRequireAuth}
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-gray-300 bg-white px-3 py-1.5 font-semibold text-gray-800 hover:border-[#2ead33] hover:text-[#2ead33] dark:border-zinc-600 dark:bg-[#242526] dark:text-gray-200"
+              >
+                <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>Mở khóa ghi chú</span>
+              </button>
+            </div>
+          )}
+        </section>
+
         {/* Pagination Footer */}
-        <div className="mt-10 grid grid-cols-1 gap-3.5 border-t border-gray-200 pt-6 sm:grid-cols-2 dark:border-[#2b2d30]">
+        <div className="mt-10 grid grid-cols-1 gap-3.5 border-t border-gray-200/80 pt-6 sm:grid-cols-2 dark:border-[#2b2d30]">
           {prevLesson ? (
             <button
               type="button"
               onClick={() => onJumpLesson(prevLesson.id)}
-              className="rounded-lg border border-gray-300 bg-white p-4 text-left transition-colors hover:border-[#2ead33] hover:text-[#2ead33] dark:border-zinc-700 dark:bg-[#242526]"
+              className="group rounded-lg border border-gray-200 bg-white p-4 text-left transition-colors hover:border-[#2ead33] dark:border-zinc-700 dark:bg-[#242526]"
             >
-              <div className="text-xs text-gray-500 dark:text-zinc-400">← Bài trước</div>
-              <div className="mt-1 text-[0.93rem] font-bold">
+              <div className="inline-flex items-center gap-1 text-xs text-gray-500 group-hover:text-[#2ead33] dark:text-zinc-400">
+                <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>Bài trước</span>
+              </div>
+              <div className="mt-1 text-[0.93rem] font-semibold group-hover:text-[#2ead33]">
                 {prevLesson.id} — {prevLesson.title}
               </div>
             </button>
@@ -373,10 +589,17 @@ export function HandbookView({
             <button
               type="button"
               onClick={() => onJumpLesson(nextLesson.id)}
-              className="rounded-lg border border-gray-300 bg-white p-4 text-left transition-colors hover:border-[#2ead33] hover:text-[#2ead33] sm:text-right dark:border-zinc-700 dark:bg-[#242526]"
+              className="group rounded-lg border border-gray-200 bg-white p-4 text-left transition-colors hover:border-[#2ead33] sm:text-right dark:border-zinc-700 dark:bg-[#242526]"
             >
-              <div className="text-xs text-gray-500 dark:text-zinc-400">Bài tiếp theo →</div>
-              <div className="mt-1 text-[0.93rem] font-bold">
+              <div className="inline-flex items-center gap-1 text-xs text-gray-500 group-hover:text-[#2ead33] sm:justify-end dark:text-zinc-400">
+                <span>{!isUnlocked && nextLesson.id !== 'C01' ? 'Mở khóa bài tiếp theo' : 'Bài tiếp theo'}</span>
+                {!isUnlocked && nextLesson.id !== 'C01' ? (
+                  <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
+                ) : (
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                )}
+              </div>
+              <div className="mt-1 text-[0.93rem] font-semibold group-hover:text-[#2ead33]">
                 {nextLesson.id} — {nextLesson.title}
               </div>
             </button>
@@ -386,13 +609,12 @@ export function HandbookView({
         </div>
       </article>
 
-      {/* Right Table of Contents (Wide Desktop >= xl) */}
       <aside
         id="lesson-toc"
         aria-label="Mục lục trên trang này"
-        className="sticky top-[60px] hidden h-[calc(100vh-60px)] w-[220px] overflow-y-auto border-l border-gray-200 px-3.5 pt-9 pb-6 text-[13px] xl:block dark:border-[#2b2d30]"
+        className="sticky top-[60px] hidden h-[calc(100vh-60px)] w-[216px] overflow-y-auto border-l border-gray-200/80 px-3.5 pt-9 pb-6 text-[13px] xl:block dark:border-[#2b2d30]"
       >
-        <div className="mb-2.5 text-xs font-bold tracking-wider text-gray-500 uppercase dark:text-zinc-400">
+        <div className="mb-2.5 text-[11px] font-semibold tracking-wider text-gray-400 uppercase dark:text-zinc-500">
           Trên trang này
         </div>
         <div className="space-y-1">
@@ -400,7 +622,7 @@ export function HandbookView({
             <a
               key={item.id}
               href={`#${item.id}`}
-              className="block border-l-2 border-gray-200 py-1 pl-2.5 leading-snug text-gray-600 hover:border-l-[#2ead33] hover:text-[#2ead33] dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-l-[#45ba4b] dark:hover:text-[#45ba4b]"
+              className="block border-l-2 border-gray-200 py-1 pl-2.5 leading-snug text-gray-600 hover:border-l-[#2ead33] hover:text-[#2ead33] dark:border-zinc-700 dark:text-zinc-400 dark:hover:border-l-[#45ba4b] dark:hover:text-[#45ba4b]"
             >
               {item.label}
             </a>

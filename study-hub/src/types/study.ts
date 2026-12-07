@@ -1,6 +1,29 @@
 export type LessonLevel = 'junior' | 'middle' | 'senior';
 export type LessonStatus = 'not_started' | 'theory_done' | 'code_passed' | 'mastered';
-export type TabId = 'handbook' | 'practice' | 'cheatsheet' | 'report' | 'mistakes';
+export type TabId = 'handbook' | 'practice' | 'cheatsheet' | 'report' | 'mistakes' | 'admin';
+
+export type AccessStatus = 'guest' | 'unrequested' | 'pending' | 'approved' | 'rejected' | 'revoked';
+export type UserRole = 'admin' | 'learner';
+
+export interface CloudUserProfile {
+  email: string;
+  name: string;
+  image: string | null;
+  role: UserRole;
+  status: Exclude<AccessStatus, 'guest'>;
+  note: string;
+  requestedAt: string | null;
+  lastEmailSentAt: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminUserSummary extends CloudUserProfile {
+  completedCount: number;
+  lastLessonId: string;
+  progressUpdatedAt: string | null;
+}
 
 export interface LearnerProfile {
   learnerName: string;
@@ -85,8 +108,29 @@ export interface StudyHubData {
 
 export interface LearnerLocalState {
   version: 2;
+  completedLessons: Record<string, string>;
   starredLessons: Record<string, boolean>;
   personalNotes: Record<string, string>;
   flashcardRatings: Record<string, 'hard' | 'medium' | 'easy'>;
   quizAnswers: Record<string, { selectedIndex: number; correct: boolean }>;
+  personalMistakes?: MistakeEntry[];
+  lastLessonId?: string;
+  updatedAt?: string;
+}
+
+export interface MeApiResponse {
+  authenticated: boolean;
+  storageConfigured: boolean;
+  oauthConfigured: boolean;
+  user: {
+    email: string;
+    name: string;
+    image: string | null;
+    role: UserRole;
+    status: Exclude<AccessStatus, 'guest'>;
+    note: string;
+    requestedAt: string | null;
+  } | null;
+  progress: LearnerLocalState | null;
+  pendingAdminCount: number;
 }

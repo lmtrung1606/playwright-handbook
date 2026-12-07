@@ -804,8 +804,8 @@ npx playwright test --grep @smoke`,
 // - row "Pro $29 Select" [ref=e40]:
 //   - button "Select" [ref=e44]
 
-// ❌ SAI: Không bao giờ lưu mã tạm ref=e44 hay tọa độ chuột mouse.click(420, 315) vào file test!
-// ✅ ĐÚNG: Chuyển hóa thành Semantic Locator bền vững theo quy tắc trong SKILL.md:
+// SAI: Không bao giờ lưu mã tạm ref=e44 hay tọa độ chuột mouse.click(420, 315) vào file test!
+// ĐÚNG: Chuyển hóa thành Semantic Locator bền vững theo quy tắc trong SKILL.md:
 await page.getByRole('row').filter({ hasText: 'Pro' }).getByRole('button', { name: 'Select' }).click();`,
         },
         antiPatterns: [
@@ -960,11 +960,11 @@ await expect(page.getByRole('status')).toHaveText('Order confirmed!');`,
         ],
         codeWalkthrough: {
           caption: 'Nâng cấp từ một bài test "chỉ kiểm tra bề nổi" lên bài test bắt lỗi nghiệp vụ thực chất:',
-          code: `// ❌ BÀI TEST BỀ NỔI (Chạy tốn thời gian nhưng vẫn lọt bug tính sai tiền/không lưu DB!):
+          code: `// BÀI TEST BỀ NỔI (Chạy tốn thời gian nhưng vẫn lọt bug tính sai tiền/không lưu DB!):
 // await checkoutPage.clickPay();
 // await expect(page.getByText('Thank you')).toBeVisible();
 
-// ✅ BÀI TEST BẮT BUG THỰC CHẤT (Kiểm chứng cả giao diện, gói tin API lẫn dữ liệu lưu trữ):
+// BÀI TEST BẮT BUG THỰC CHẤT (Kiểm chứng cả giao diện, gói tin API lẫn dữ liệu lưu trữ):
 const orderResPromise = page.waitForResponse('**/api/orders');
 await checkoutPage.clickPay();
 const orderRes = await orderResPromise;
