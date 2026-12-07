@@ -59,15 +59,30 @@ export function StudyHubShell({ data }: { data: StudyHubData }) {
   const cheatSearchRef = useRef<HTMLInputElement>(null);
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const applyDocumentTheme = useCallback((nextTheme: 'light' | 'dark') => {
+    const themeColor = nextTheme === 'dark' ? '#242526' : '#ffffff';
+    document.documentElement.setAttribute('data-theme', nextTheme);
+    document.documentElement.style.colorScheme = nextTheme;
+    document.documentElement.style.backgroundColor = themeColor;
+
+    // Re-inserting meta[name="theme-color"] forces iOS Safari UIKit to immediately repaint top status bar & bottom bar
+    document.querySelectorAll('meta[name="theme-color"]').forEach((el) => el.remove());
+    const meta = document.createElement('meta');
+    meta.id = 'app-theme-color';
+    meta.name = 'theme-color';
+    meta.content = themeColor;
+    document.head.appendChild(meta);
+  }, []);
+
   useEffect(() => {
     try {
       const savedTheme = (localStorage.getItem('autobase_hub_theme') as 'light' | 'dark') || 'light';
       setTheme(savedTheme);
-      document.documentElement.setAttribute('data-theme', savedTheme);
+      applyDocumentTheme(savedTheme);
     } catch {
       // Ignore theme storage error
     }
-  }, []);
+  }, [applyDocumentTheme]);
 
   const pushProgressToCloud = useCallback(async (nextState: LearnerLocalState) => {
     setSyncStatus('saving');
@@ -274,7 +289,7 @@ export function StudyHubShell({ data }: { data: StudyHubData }) {
   const handleToggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
-    document.documentElement.setAttribute('data-theme', next);
+    applyDocumentTheme(next);
     localStorage.setItem('autobase_hub_theme', next);
   };
 

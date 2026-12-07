@@ -103,7 +103,7 @@ export function Navbar({
   const initialChar = (userName || userEmail || 'U').trim().charAt(0).toUpperCase();
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between gap-2 border-b border-gray-200/90 bg-white/95 px-3 backdrop-blur-xs sm:h-[60px] sm:px-5 dark:border-[#2b2d30] dark:bg-[#242526]/95">
+    <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between gap-2 border-b border-gray-200/90 bg-white px-3 sm:h-[60px] sm:bg-white/95 sm:px-5 sm:backdrop-blur-xs dark:border-[#2b2d30] dark:bg-[#242526] sm:dark:bg-[#242526]/95">
       <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
         <button
           type="button"

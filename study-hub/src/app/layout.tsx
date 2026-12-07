@@ -27,7 +27,7 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('autobase_hub_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('autobase_hub_theme')||'light';var c=t==='dark'?'#242526':'#ffffff';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;document.documentElement.style.backgroundColor=c;var m=document.getElementById('app-theme-color');if(m)m.setAttribute('content',c);}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -37,9 +37,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${beVietnam.variable} ${jetbrainsMono.variable}`}
     >
       <head>
+        <meta id="app-theme-color" name="theme-color" content="#ffffff" />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-screen bg-white font-sans text-[16px] leading-[1.8] text-[#1c1e21] antialiased dark:bg-[#1b1b1d] dark:text-[#f5f6f7]">
+      <body className="min-h-dvh bg-white font-sans text-[16px] leading-[1.8] text-[#1c1e21] antialiased dark:bg-[#1b1b1d] dark:text-[#f5f6f7]">
         {children}
       </body>
     </html>

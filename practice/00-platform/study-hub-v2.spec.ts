@@ -176,6 +176,12 @@ test.describe('Playwright Handbook — SDD, Gmail Approval Gate, Cloud Progress 
 
     await checkNoOverflow('iPhone 16 (393x852) Handbook C01');
 
+    // Khi bật Dark Mode trên iPhone 16, meta[name="theme-color"] và màu nền html đồng bộ sang #242526 để xóa viền trắng Safari
+    await page.locator('#theme-toggle-btn').click();
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#242526');
+    const htmlBg = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+    expect(htmlBg).toBe('rgb(36, 37, 38)');
+
     // Mở ngăn kéo danh mục bài học, chọn C20 -> Drawer tự đóng và hiển thị Access Gate gọn gàng không tràn ngang
     await page.locator('#mobile-drawer-btn').click();
     await expect(page.locator('#lesson-sidebar')).toHaveClass(/open/);

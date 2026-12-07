@@ -21,7 +21,7 @@ export function BottomNav({ activeTab, onSwitchTab }: BottomNavProps) {
   return (
     <nav
       aria-label="Điều hướng di động"
-      className="bottom-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-gray-200 bg-white/95 px-1 pt-1 pb-[calc(4px+env(safe-area-inset-bottom))] backdrop-blur-xs lg:hidden dark:border-[#2b2d30] dark:bg-[#242526]/95"
+      className="bottom-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-gray-200 bg-white px-1 pt-1 pb-[calc(4px+env(safe-area-inset-bottom))] lg:hidden dark:border-[#2b2d30] dark:bg-[#242526]"
     >
       {ITEMS.map(({ id, Icon, label }) => {
         const isActive = activeTab === id;
