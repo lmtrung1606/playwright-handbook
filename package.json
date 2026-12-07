@@ -1,0 +1,24 @@
+{
+  "name": "autobase-playwright-sandbox",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright Learning Sandbox & Concept-by-Concept Interview Mastery Lab",
+  "scripts": {
+    "docs:validate": "node scripts/validate-docs-sync.js",
+    "hub": "npm --prefix study-hub run dev",
+    "hub:build": "npm --prefix study-hub run build",
+    "hub:start": "npm --prefix study-hub run start",
+    "serve": "node sandbox-app/server.js",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:smoke": "playwright test --grep @smoke",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}

@@ -1,0 +1,16 @@
+node_modules/
+study-hub/node_modules/
+study-hub/.next/
+study-hub/out/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+playwright/.auth/
+.env
+
+# Playwright
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/

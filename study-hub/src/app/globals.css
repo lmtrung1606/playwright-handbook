@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --font-sans: var(--font-be-vietnam), "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), "Cascadia Code", Consolas, monospace;
+  --color-pw: #2ead33;
+  --color-pw-hover: #248f28;
+  --color-pw-dark: #45ba4b;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}

@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AutoBase Practice Lab</title>
+    <style>
+      :root {
+        font-family: system-ui, -apple-system, sans-serif;
+        color: #0f172a;
+        background: #f8fafc;
+      }
+      body {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #cbd5e1;
+        padding-bottom: 12px;
+        margin-bottom: 20px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+        gap: 16px;
+      }
+      section {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 16px;
+      }
+      h2 {
+        font-size: 1rem;
+        margin-top: 0;
+        color: #0f766e;
+      }
+      label {
+        display: block;
+        font-size: 0.875rem;
+        margin-bottom: 6px;
+        font-weight: 500;
+      }
+      input[type='text'],
+      input[type='email'],
+      input[type='password'],
+      select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 8px;
+        margin-bottom: 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+      }
+      button,
+      a.btn {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 6px;
+        border: 1px solid #0f766e;
+        background: #0f766e;
+        color: #fff;
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 0.875rem;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      button.secondary {
+        background: #fff;
+        color: #0f766e;
+      }
+      ul {
+        padding-left: 18px;
+      }
+      li.done span {
+        text-decoration: line-through;
+        color: #64748b;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+      }
+      th,
+      td {
+        border: 1px solid #e2e8f0;
+        padding: 6px 8px;
+        text-align: left;
+      }
+      .status-banner {
+        margin-top: 8px;
+        padding: 8px;
+        background: #f0fdfa;
+        border-radius: 6px;
+        font-size: 0.875rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1 style="margin: 0; font-size: 1.4rem">AutoBase Practice Lab</h1>
+        <small id="session-badge" data-testid="session-badge">Guest session</small>
+      </div>
+      <div role="status" id="global-status">Ready</div>
+    </header>
+
+    <div class="grid">
+      <!-- 1. Todo & Seed Data Lab -->
+      <section aria-labelledby="todo-heading">
+        <h2 id="todo-heading">1. Tasks & Locator Ladder</h2>
+        <form id="todo-form">
+          <label for="task-input">New task</label>
+          <input id="task-input" type="text" placeholder="e.g. Write smoke spec" />
+          <button type="submit">Add task</button>
+          <button type="button" id="delete-all-hidden" hidden>Delete all</button>
+        </form>
+        <ul id="task-list" aria-label="Task list"></ul>
+      </section>
+
+      <!-- 2. Auto-Waiting & Actionability Lab -->
+      <section aria-labelledby="autowait-heading">
+        <h2 id="autowait-heading">2. Auto-waiting & Actionability</h2>
+        <button type="button" id="unlock-btn" class="secondary">Prepare Submit (600ms delay)</button>
+        <button type="button" id="delayed-submit" disabled>Confirm Order</button>
+        <div id="order-result" class="status-banner" hidden>Order confirmed!</div>
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 12px 0" />
+        <label for="otp-input">OTP Keypress Counter (fill vs pressSequentially)</label>
+        <input id="otp-input" type="text" placeholder="Enter 4 digits" />
+        <small>Keydown events fired: <strong data-testid="keydown-count" id="keydown-count">0</strong></small>
+      </section>
+
+      <!-- 3. Table Scoping (filter / locator.within) -->
+      <section aria-labelledby="table-heading">
+        <h2 id="table-heading">3. Table Scoping & Filtering</h2>
+        <table aria-label="Plans table">
+          <thead>
+            <tr>
+              <th>Plan</th>
+              <th>Price</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Starter</td>
+              <td>$0</td>
+              <td><button type="button" class="secondary plan-btn" data-plan="Starter">Select</button></td>
+            </tr>
+            <tr>
+              <td>Pro</td>
+              <td>$29</td>
+              <td><button type="button" class="plan-btn" data-plan="Pro">Select</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <p id="selected-plan" data-testid="selected-plan">Selected: None</p>
+      </section>
+
+      <!-- 4. Auth & BrowserContext Isolation -->
+      <section aria-labelledby="auth-heading">
+        <h2 id="auth-heading">4. Login & Context Isolation</h2>
+        <form id="login-form">
+          <label for="email-input">Email</label>
+          <input id="email-input" type="email" placeholder="member@autobase.local" />
+          <label for="password-input">Password</label>
+          <input id="password-input" type="password" placeholder="Member@123" />
+          <button type="submit">Sign in</button>
+        </form>
+      </section>
+
+      <!-- 5. Iframe & Shadow DOM -->
+      <section aria-labelledby="frame-heading">
+        <h2 id="frame-heading">5. Frame & Shadow DOM</h2>
+        <iframe
+          id="payment-frame"
+          title="Payment Frame"
+          style="width: 100%; height: 95px; border: 1px dashed #94a3b8; border-radius: 6px"
+          srcdoc="<!doctype html><html><body style='font-family:sans-serif;margin:8px'><label for='card'>Card last 4</label> <input id='card' placeholder='4242'/> <button id='pay-btn' onclick='document.getElementById(&quot;msg&quot;).textContent=&quot;Paid &quot;+document.getElementById(&quot;card&quot;).value'>Pay</button> <span id='msg'></span></body></html>"
+        ></iframe>
+        <div id="shadow-host" style="margin-top: 10px"></div>
+      </section>
+
+      <!-- 6. Dialogs, Upload, Download & Popup -->
+      <section aria-labelledby="events-heading">
+        <h2 id="events-heading">6. Browser Events & Files</h2>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px">
+          <button type="button" id="confirm-btn" class="secondary">Delete Account (Confirm)</button>
+          <a class="btn" href="/download/sample-report.txt">Download Report</a>
+          <a class="btn" href="/popup.html" target="_blank" rel="noopener">Open Help Tab</a>
+        </div>
+        <label for="file-upload">Attachment</label>
+        <input id="file-upload" type="file" />
+        <small id="upload-name" data-testid="upload-name">No file selected</small>
+      </section>
+    </div>
+
+    <script>
+      const statusEl = document.getElementById('global-status');
+      const taskListEl = document.getElementById('task-list');
+      const seedRaw = localStorage.getItem('autobase_tasks');
+      const tasks = seedRaw ? JSON.parse(seedRaw) : [{ title: 'Fixture task', done: false }];
+
+      function saveAndRenderTasks() {
+        localStorage.setItem('autobase_tasks', JSON.stringify(tasks));
+        taskListEl.innerHTML = '';
+        tasks.forEach((task, index) => {
+          const li = document.createElement('li');
+          if (task.done) li.className = 'done';
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = Boolean(task.done);
+          checkbox.setAttribute('aria-label', `Done: ${task.title}`);
+          checkbox.addEventListener('change', () => {
+            tasks[index].done = checkbox.checked;
+            statusEl.textContent = `Updated: ${task.title}`;
+            saveAndRenderTasks();
+          });
+          const span = document.createElement('span');
+          span.textContent = task.title;
+          li.append(checkbox, ' ', span);
+          taskListEl.appendChild(li);
+        });
+      }
+      saveAndRenderTasks();
+
+      document.getElementById('todo-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('task-input');
+        const title = input.value.trim();
+        if (!title) return;
+        tasks.push({ title, done: false });
+        input.value = '';
+        statusEl.textContent = `Added: ${title}`;
+        saveAndRenderTasks();
+      });
+
+      // Delayed enable button
+      document.getElementById('unlock-btn').addEventListener('click', () => {
+        statusEl.textContent = 'Preparing order...';
+        setTimeout(() => {
+          document.getElementById('delayed-submit').disabled = false;
+          statusEl.textContent = 'Ready to confirm';
+        }, 600);
+      });
+      document.getElementById('delayed-submit').addEventListener('click', () => {
+        const res = document.getElementById('order-result');
+        res.hidden = false;
+        statusEl.textContent = 'Order confirmed!';
+      });
+
+      // Keydown counter
+      let keydowns = 0;
+      document.getElementById('otp-input').addEventListener('keydown', () => {
+        keydowns += 1;
+        document.getElementById('keydown-count').textContent = String(keydowns);
+      });
+
+      // Table selection
+      document.querySelectorAll('.plan-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('selected-plan').textContent = `Selected: ${btn.dataset.plan}`;
+        });
+      });
+
+      // Login form calling real local API
+      const savedUser = localStorage.getItem('autobase_user');
+      if (savedUser) {
+        document.getElementById('session-badge').textContent = `Signed in as ${savedUser}`;
+      }
+      document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('email-input').value.trim();
+        const password = document.getElementById('password-input').value;
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          localStorage.setItem('autobase_user', `${data.email} (${data.role})`);
+          document.getElementById('session-badge').textContent = `Signed in as ${data.email} (${data.role})`;
+          statusEl.textContent = 'Login success';
+        } else {
+          statusEl.textContent = data.message || 'Login failed';
+        }
+      });
+
+      // Open Shadow DOM widget
+      const host = document.getElementById('shadow-host');
+      const shadow = host.attachShadow({ mode: 'open' });
+      shadow.innerHTML = `<div style="padding:6px;background:#f1f5f9;border-radius:6px;font-size:0.85rem">Shadow Token: <strong>PW-SHADOW-OK</strong></div>`;
+
+      // Dialog & File upload
+      document.getElementById('confirm-btn').addEventListener('click', () => {
+        const ok = window.confirm('Are you sure you want to delete account?');
+        statusEl.textContent = ok ? 'Account deleted' : 'Delete cancelled';
+      });
+      document.getElementById('file-upload').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        document.getElementById('upload-name').textContent = file ? `Uploaded: ${file.name}` : 'No file selected';
+      });
+    </script>
+  </body>
+</html>
