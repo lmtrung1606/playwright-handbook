@@ -455,9 +455,11 @@ export async function listAllUsersWithProgress(): Promise<AdminUserSummary[]> {
       const profile = parseJsonColumn<CloudUserProfile>(row.profile);
       if (!profile) continue;
       const progress = parseJsonColumn<LearnerLocalState>(row.state) || EMPTY_LEARNER_STATE;
+      const completedLessonIds = Object.keys(progress.completedLessons || {});
       list.push({
         ...profile,
-        completedCount: Object.keys(progress.completedLessons || {}).length,
+        completedCount: completedLessonIds.length,
+        completedLessonIds,
         lastLessonId: progress.lastLessonId || 'C01',
         progressUpdatedAt: progress.updatedAt || null,
       });
@@ -476,16 +478,18 @@ export async function listAllUsersWithProgress(): Promise<AdminUserSummary[]> {
     emails = Object.keys(store.users);
   }
 
-  const summaries = await Promise.all(
-    emails.map(async (email) => {
+  const summaries: Array<AdminUserSummary | null> = await Promise.all(
+    emails.map(async (email): Promise<AdminUserSummary | null> => {
       const [profile, progress] = await Promise.all([
         getUserProfile(email),
         getUserProgress(email),
       ]);
       if (!profile) return null;
+      const completedLessonIds = Object.keys(progress.completedLessons || {});
       return {
         ...profile,
-        completedCount: Object.keys(progress.completedLessons || {}).length,
+        completedCount: completedLessonIds.length,
+        completedLessonIds,
         lastLessonId: progress.lastLessonId || 'C01',
         progressUpdatedAt: progress.updatedAt || null,
       } satisfies AdminUserSummary;

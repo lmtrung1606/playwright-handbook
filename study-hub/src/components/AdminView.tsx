@@ -6,10 +6,11 @@ import type { AdminUserSummary } from '@/types/study';
 
 interface AdminViewProps {
   totalLessons: number;
+  adminCodeMasteredIds: string[];
   onUsersChanged: () => Promise<void>;
 }
 
-export function AdminView({ totalLessons, onUsersChanged }: AdminViewProps) {
+export function AdminView({ totalLessons, adminCodeMasteredIds, onUsersChanged }: AdminViewProps) {
   const [users, setUsers] = useState<AdminUserSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyEmail, setBusyEmail] = useState<string | null>(null);
@@ -103,6 +104,9 @@ export function AdminView({ totalLessons, onUsersChanged }: AdminViewProps) {
         {users.map((u) => {
           const isBusy = busyEmail === u.email;
           const isSuperAdmin = u.role === 'admin';
+          const effectiveCompletedCount = isSuperAdmin
+            ? new Set([...(u.completedLessonIds || []), ...adminCodeMasteredIds]).size
+            : u.completedCount;
           const statusCls =
             u.status === 'approved'
               ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300'
@@ -133,7 +137,7 @@ export function AdminView({ totalLessons, onUsersChanged }: AdminViewProps) {
 
                 <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-zinc-400">
                   <span>
-                    Tiến độ hoàn thành: <strong>{u.completedCount}/{totalLessons}</strong> bài
+                    Tiến độ hoàn thành: <strong>{effectiveCompletedCount}/{totalLessons}</strong> bài
                   </span>
                   <span>
                     Bài đang xem: <strong className="font-mono">{u.lastLessonId}</strong>

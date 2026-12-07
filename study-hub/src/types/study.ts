@@ -21,6 +21,7 @@ export interface CloudUserProfile {
 
 export interface AdminUserSummary extends CloudUserProfile {
   completedCount: number;
+  completedLessonIds?: string[];
   lastLessonId: string;
   progressUpdatedAt: string | null;
 }

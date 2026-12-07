@@ -522,7 +522,11 @@ export function StudyHubShell({ data }: { data: StudyHubData }) {
       ) : null}
 
       {activeTab === 'admin' && isAdmin ? (
-        <AdminView totalLessons={effectiveLessons.length} onUsersChanged={refreshSession} />
+        <AdminView
+          totalLessons={effectiveLessons.length}
+          adminCodeMasteredIds={data.lessons.filter((l) => l.status === 'mastered').map((l) => l.id)}
+          onUsersChanged={refreshSession}
+        />
       ) : null}
 
       <BottomNav activeTab={activeTab} onSwitchTab={handleSwitchTab} />
