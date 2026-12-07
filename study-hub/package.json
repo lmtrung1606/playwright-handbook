@@ -8,6 +8,7 @@
     "start": "next start -p 4174 -H 0.0.0.0"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "@upstash/redis": "^1.41.1",
     "@vercel/functions": "^3.12.1",
     "lucide-react": "^1.88.0",

@@ -3,7 +3,7 @@
 **Feature Branch**: `003-gmail-auth-progress`  
 **Created**: 2026-12-07  
 **Status**: Approved for Implementation  
-**Architecture**: Next.js 15 App Router + Auth.js v5 (Google OAuth) + Upstash Redis (Key-Value JSON) + Gmail SMTP / Resend Notification
+**Architecture**: Next.js 15 App Router + Auth.js v5 (Google OAuth) + Neon Serverless Postgres (`ph_users` & `ph_progress` JSONB) + Gmail SMTP / Resend Notification
 
 ---
 

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { neon, type NeonQueryFunction } from '@neondatabase/serverless';
 import { Redis } from '@upstash/redis';
 import type { AdminUserSummary, CloudUserProfile, LearnerLocalState } from '@/types/study';
 
@@ -20,11 +21,65 @@ export const EMPTY_LEARNER_STATE: LearnerLocalState = {
   personalNotes: {},
   flashcardRatings: {},
   quizAnswers: {},
+  personalMistakes: [],
 };
 
 export function isAdminEmail(email?: string | null): boolean {
   if (!email) return false;
   return email.trim().toLowerCase() === SUPER_ADMIN_EMAIL;
+}
+
+function getNeonUrl(): string {
+  return (process.env.DATABASE_URL || process.env.POSTGRES_URL || '').trim();
+}
+
+let _sql: NeonQueryFunction<false, false> | null = null;
+let _neonSchemaPromise: Promise<void> | null = null;
+
+function getNeonSql(): NeonQueryFunction<false, false> | null {
+  const url = getNeonUrl();
+  if (!url) return null;
+  if (!_sql) {
+    _sql = neon(url);
+  }
+  return _sql;
+}
+
+async function ensureNeonSchema(sql: NeonQueryFunction<false, false>): Promise<void> {
+  if (!_neonSchemaPromise) {
+    _neonSchemaPromise = (async () => {
+      await sql`
+        CREATE TABLE IF NOT EXISTS ph_users (
+          email TEXT PRIMARY KEY,
+          profile JSONB NOT NULL,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS ph_progress (
+          email TEXT PRIMARY KEY,
+          state JSONB NOT NULL,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+    })().catch((err) => {
+      _neonSchemaPromise = null;
+      throw err;
+    });
+  }
+  await _neonSchemaPromise;
+}
+
+function parseJsonColumn<T>(val: unknown): T | null {
+  if (!val) return null;
+  if (typeof val === 'string') {
+    try {
+      return JSON.parse(val) as T;
+    } catch {
+      return null;
+    }
+  }
+  return val as T;
 }
 
 function getRedisCredentials(): { url: string; token: string } | null {
@@ -45,7 +100,7 @@ function getRedis(): Redis | null {
 }
 
 export function isCloudStorageConfigured(): boolean {
-  if (getRedisCredentials()) return true;
+  if (getNeonUrl() || getRedisCredentials()) return true;
   // Local dev/test uses a persistent local JSON store safely when not running on Vercel serverless
   return process.env.VERCEL !== '1';
 }
@@ -75,7 +130,7 @@ function readLocalStore(): LocalStoreFile {
 
 function writeLocalStore(store: LocalStoreFile): void {
   if (process.env.VERCEL === '1') {
-    throw new Error('UPSTASH_REDIS_NOT_CONFIGURED');
+    throw new Error('CLOUD_DATABASE_NOT_CONFIGURED');
   }
   const p = getLocalStorePath();
   fs.writeFileSync(p, JSON.stringify(store, null, 2), 'utf8');
@@ -163,11 +218,19 @@ export function sanitizeProgress(input: Partial<LearnerLocalState> | null | unde
 
 export async function getUserProfile(rawEmail: string): Promise<CloudUserProfile | null> {
   const email = rawEmail.trim().toLowerCase();
+  const sql = getNeonSql();
+  if (sql) {
+    await ensureNeonSchema(sql);
+    const rows = await sql`SELECT profile FROM ph_users WHERE email = ${email} LIMIT 1`;
+    return rows.length > 0 ? parseJsonColumn<CloudUserProfile>(rows[0].profile) : null;
+  }
+
   const redis = getRedis();
   if (redis) {
     const profile = await redis.get<CloudUserProfile>(userKey(email));
     return profile || null;
   }
+
   if (process.env.VERCEL === '1') return null;
   const store = readLocalStore();
   return store.users[email] || null;
@@ -176,6 +239,20 @@ export async function getUserProfile(rawEmail: string): Promise<CloudUserProfile
 async function saveUserProfile(profile: CloudUserProfile): Promise<CloudUserProfile> {
   const email = profile.email.trim().toLowerCase();
   const normalized: CloudUserProfile = { ...profile, email };
+
+  const sql = getNeonSql();
+  if (sql) {
+    await ensureNeonSchema(sql);
+    const jsonPayload = JSON.stringify(normalized);
+    await sql`
+      INSERT INTO ph_users (email, profile, updated_at)
+      VALUES (${email}, ${jsonPayload}::jsonb, NOW())
+      ON CONFLICT (email)
+      DO UPDATE SET profile = EXCLUDED.profile, updated_at = NOW()
+    `;
+    return normalized;
+  }
+
   const redis = getRedis();
   if (redis) {
     await Promise.all([
@@ -184,6 +261,7 @@ async function saveUserProfile(profile: CloudUserProfile): Promise<CloudUserProf
     ]);
     return normalized;
   }
+
   const store = readLocalStore();
   store.users[email] = normalized;
   writeLocalStore(store);
@@ -293,7 +371,6 @@ export async function reviewUserAccess(
 ): Promise<CloudUserProfile | null> {
   const email = rawEmail.trim().toLowerCase();
   if (isAdminEmail(email) && decision !== 'approved') {
-    // Super admin cannot be locked out accidentally
     return getUserProfile(email);
   }
   const existing =
@@ -311,11 +388,20 @@ export async function reviewUserAccess(
 
 export async function getUserProgress(rawEmail: string): Promise<LearnerLocalState> {
   const email = rawEmail.trim().toLowerCase();
+  const sql = getNeonSql();
+  if (sql) {
+    await ensureNeonSchema(sql);
+    const rows = await sql`SELECT state FROM ph_progress WHERE email = ${email} LIMIT 1`;
+    const parsed = rows.length > 0 ? parseJsonColumn<LearnerLocalState>(rows[0].state) : null;
+    return parsed ? sanitizeProgress(parsed) : { ...EMPTY_LEARNER_STATE };
+  }
+
   const redis = getRedis();
   if (redis) {
     const saved = await redis.get<LearnerLocalState>(progressKey(email));
     return saved ? sanitizeProgress(saved) : { ...EMPTY_LEARNER_STATE };
   }
+
   if (process.env.VERCEL === '1') {
     return { ...EMPTY_LEARNER_STATE };
   }
@@ -329,11 +415,26 @@ export async function saveUserProgress(
 ): Promise<LearnerLocalState> {
   const email = rawEmail.trim().toLowerCase();
   const clean = sanitizeProgress(input);
+
+  const sql = getNeonSql();
+  if (sql) {
+    await ensureNeonSchema(sql);
+    const jsonPayload = JSON.stringify(clean);
+    await sql`
+      INSERT INTO ph_progress (email, state, updated_at)
+      VALUES (${email}, ${jsonPayload}::jsonb, NOW())
+      ON CONFLICT (email)
+      DO UPDATE SET state = EXCLUDED.state, updated_at = NOW()
+    `;
+    return clean;
+  }
+
   const redis = getRedis();
   if (redis) {
     await redis.set(progressKey(email), clean);
     return clean;
   }
+
   const store = readLocalStore();
   store.progress[email] = clean;
   writeLocalStore(store);
@@ -341,6 +442,29 @@ export async function saveUserProgress(
 }
 
 export async function listAllUsersWithProgress(): Promise<AdminUserSummary[]> {
+  const sql = getNeonSql();
+  if (sql) {
+    await ensureNeonSchema(sql);
+    const rows = await sql`
+      SELECT u.profile, p.state
+      FROM ph_users u
+      LEFT JOIN ph_progress p ON p.email = u.email
+    `;
+    const list: AdminUserSummary[] = [];
+    for (const row of rows) {
+      const profile = parseJsonColumn<CloudUserProfile>(row.profile);
+      if (!profile) continue;
+      const progress = parseJsonColumn<LearnerLocalState>(row.state) || EMPTY_LEARNER_STATE;
+      list.push({
+        ...profile,
+        completedCount: Object.keys(progress.completedLessons || {}).length,
+        lastLessonId: progress.lastLessonId || 'C01',
+        progressUpdatedAt: progress.updatedAt || null,
+      });
+    }
+    return sortAdminSummaries(list);
+  }
+
   const redis = getRedis();
   let emails: string[] = [];
 
@@ -368,18 +492,30 @@ export async function listAllUsersWithProgress(): Promise<AdminUserSummary[]> {
     }),
   );
 
-  return summaries
-    .filter((u): u is AdminUserSummary => u !== null)
-    .sort((a, b) => {
-      const order = { pending: 0, approved: 1, unrequested: 2, rejected: 3, revoked: 4 };
-      const diff = order[a.status] - order[b.status];
-      if (diff !== 0) return diff;
-      return b.updatedAt.localeCompare(a.updatedAt);
-    });
+  return sortAdminSummaries(summaries.filter((u): u is AdminUserSummary => u !== null));
+}
+
+function sortAdminSummaries(items: AdminUserSummary[]): AdminUserSummary[] {
+  return items.sort((a, b) => {
+    const order = { pending: 0, approved: 1, unrequested: 2, rejected: 3, revoked: 4 };
+    const diff = order[a.status] - order[b.status];
+    if (diff !== 0) return diff;
+    return b.updatedAt.localeCompare(a.updatedAt);
+  });
 }
 
 export async function countPendingRequests(): Promise<number> {
   if (!isCloudStorageConfigured()) return 0;
+  const sql = getNeonSql();
+  if (sql) {
+    await ensureNeonSchema(sql);
+    const rows = await sql`
+      SELECT COUNT(*)::int AS cnt
+      FROM ph_users
+      WHERE profile->>'status' = 'pending'
+    `;
+    return Number(rows[0]?.cnt || 0);
+  }
   const users = await listAllUsersWithProgress();
   return users.filter((u) => u.status === 'pending').length;
 }
