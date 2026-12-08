@@ -1,7 +1,15 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, Clock, RefreshCw, ShieldBan, Users, XCircle } from 'lucide-react';
+import {
+  CheckCircle2,
+  Clock,
+  RefreshCw,
+  ShieldBan,
+  Trash2,
+  Users,
+  XCircle,
+} from 'lucide-react';
 import type { AdminUserSummary } from '@/types/study';
 
 interface AdminViewProps {
@@ -14,6 +22,7 @@ export function AdminView({ totalLessons, adminCodeMasteredIds, onUsersChanged }
   const [users, setUsers] = useState<AdminUserSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyEmail, setBusyEmail] = useState<string | null>(null);
+  const [confirmDeleteEmail, setConfirmDeleteEmail] = useState<string | null>(null);
 
   const fetchUsers = useCallback(async () => {
     setLoading(true);
@@ -34,6 +43,7 @@ export function AdminView({ totalLessons, adminCodeMasteredIds, onUsersChanged }
 
   const handleDecision = async (email: string, decision: 'approved' | 'rejected' | 'revoked') => {
     setBusyEmail(email);
+    setConfirmDeleteEmail(null);
     try {
       const res = await fetch('/api/admin/approve', {
         method: 'POST',
@@ -41,6 +51,23 @@ export function AdminView({ totalLessons, adminCodeMasteredIds, onUsersChanged }
         body: JSON.stringify({ email, decision }),
       });
       if (res.ok) {
+        await Promise.all([fetchUsers(), onUsersChanged()]);
+      }
+    } finally {
+      setBusyEmail(null);
+    }
+  };
+
+  const handlePermanentDelete = async (email: string) => {
+    setBusyEmail(email);
+    try {
+      const res = await fetch('/api/admin/users', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      if (res.ok) {
+        setConfirmDeleteEmail(null);
         await Promise.all([fetchUsers(), onUsersChanged()]);
       }
     } finally {
@@ -59,7 +86,7 @@ export function AdminView({ totalLessons, adminCodeMasteredIds, onUsersChanged }
             Quản Trị Quyền Truy Cập &amp; Tiến Độ Học Viên
           </h1>
           <p className="text-sm text-gray-600 dark:text-zinc-400">
-            Phê duyệt yêu cầu đăng nhập Gmail mới, theo dõi số bài hoàn thành và thu hồi quyền truy cập khi cần.
+            Phê duyệt Gmail mới, theo dõi số bài hoàn thành, tạm thu hồi quyền hoặc xóa hẳn tài khoản khỏi hệ thống.
           </p>
         </div>
 
@@ -104,9 +131,11 @@ export function AdminView({ totalLessons, adminCodeMasteredIds, onUsersChanged }
         {users.map((u) => {
           const isBusy = busyEmail === u.email;
           const isSuperAdmin = u.role === 'admin';
+          const isConfirmingDelete = confirmDeleteEmail === u.email;
           const effectiveCompletedCount = isSuperAdmin
             ? new Set([...(u.completedLessonIds || []), ...adminCodeMasteredIds]).size
             : u.completedCount;
+
           const statusCls =
             u.status === 'approved'
               ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300'
@@ -146,42 +175,79 @@ export function AdminView({ totalLessons, adminCodeMasteredIds, onUsersChanged }
               </div>
 
               {!isSuperAdmin ? (
-                <div className="flex shrink-0 flex-wrap gap-2">
-                  {u.status !== 'approved' ? (
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => handleDecision(u.email, 'approved')}
-                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md bg-[#2ead33] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#248f28] disabled:opacity-50"
-                    >
-                      <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      <span>Phê duyệt</span>
-                    </button>
-                  ) : null}
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  {isConfirmingDelete ? (
+                    <>
+                      <button
+                        type="button"
+                        data-action="confirm-delete-user"
+                        disabled={isBusy}
+                        onClick={() => handlePermanentDelete(u.email)}
+                        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                        <span>{isBusy ? 'Đang xóa...' : 'Xác nhận xóa vĩnh viễn'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => setConfirmDeleteEmail(null)}
+                        className="inline-flex min-h-[34px] items-center rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                      >
+                        Hủy
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      {u.status !== 'approved' ? (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleDecision(u.email, 'approved')}
+                          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md bg-[#2ead33] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#248f28] disabled:opacity-50"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          <span>Phê duyệt</span>
+                        </button>
+                      ) : null}
 
-                  {u.status === 'pending' ? (
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => handleDecision(u.email, 'rejected')}
-                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:border-rose-300 hover:text-rose-700 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-                    >
-                      <XCircle className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      <span>Từ chối</span>
-                    </button>
-                  ) : null}
+                      {u.status === 'pending' ? (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleDecision(u.email, 'rejected')}
+                          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:border-rose-300 hover:text-rose-700 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                        >
+                          <XCircle className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          <span>Từ chối</span>
+                        </button>
+                      ) : null}
 
-                  {u.status === 'approved' ? (
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => handleDecision(u.email, 'revoked')}
-                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:border-rose-300 hover:text-rose-700 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-                    >
-                      <ShieldBan className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      <span>Thu hồi quyền</span>
-                    </button>
-                  ) : null}
+                      {u.status === 'approved' ? (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleDecision(u.email, 'revoked')}
+                          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:border-amber-300 hover:text-amber-700 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                        >
+                          <ShieldBan className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          <span>Thu hồi quyền</span>
+                        </button>
+                      ) : null}
+
+                      <button
+                        type="button"
+                        data-action="prompt-delete-user"
+                        disabled={isBusy}
+                        onClick={() => setConfirmDeleteEmail(u.email)}
+                        title="Xóa hẳn user & toàn bộ dữ liệu tiến trình"
+                        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-600 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                        <span>Xóa</span>
+                      </button>
+                    </>
+                  )}
                 </div>
               ) : null}
             </div>

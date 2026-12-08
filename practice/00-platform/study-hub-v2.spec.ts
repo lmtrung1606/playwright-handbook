@@ -140,6 +140,17 @@ test.describe('Playwright Handbook — SDD, Gmail Approval Gate, Cloud Progress 
       await learnerPage.locator('.nav-tabs').getByRole('button', { name: 'Cheat Sheet' }).click();
       await learnerPage.locator('#cheat-search-input').fill('403');
       await expect(learnerPage.locator('#view-cheatsheet')).toContainText('403 No Permission');
+
+      // Admin đăng nhập vào tab Quản Trị -> thấy học viên đã hoàn thành 1/42 bài và xóa vĩnh viễn 2 bước an toàn
+      await signInLocalTestUser(adminContext.request, 'trungminh203@gmail.com', 'Minh Trung');
+      await adminPage.goto(HUB_URL);
+      await adminPage.locator('.nav-tabs').getByRole('button', { name: /Quản Trị/ }).click();
+      const learnerRow = adminPage.locator(`#view-admin [data-user-email="${uniqueEmail}"]`);
+      await expect(learnerRow).toBeVisible();
+      await expect(learnerRow).toContainText('1/42');
+      await learnerRow.locator('[data-action="prompt-delete-user"]').click();
+      await learnerRow.locator('[data-action="confirm-delete-user"]').click();
+      await expect(learnerRow).toHaveCount(0);
     } finally {
       await learnerContext.close();
       await adminContext.close();

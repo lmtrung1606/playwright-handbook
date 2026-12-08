@@ -35,7 +35,7 @@
 - **FR-305 (Scanner-Safe Approval Page & Admin Panel):**
   - Link trong email dẫn tới `/admin/approve?email=<email>&token=<hmac>`.
   - `GET /admin/approve` chỉ hiển thị thông tin người xin quyền; chỉ khi bấm nút xác nhận (`POST /api/admin/approve`) với `HMAC` hợp lệ hoặc phiên đăng nhập `trungminh203@gmail.com` thì mới cập nhật `status = 'approved' | 'rejected' | 'revoked'`.
-  - Tab **Quản trị** trên web cho phép Admin xem danh sách học viên, tiến độ `X/42` bài, phê duyệt hoặc thu hồi quyền 1 chạm.
+  - Tab **Quản trị** trên web cho phép Admin xem danh sách học viên, tiến độ `X/42` bài, phê duyệt, thu hồi quyền tạm thời (`Revoke`), hoặc **xóa vĩnh viễn tài khoản & tiến trình học (`DELETE /api/admin/users`)** với bước xác nhận 2 chạm an toàn (chặn tự xóa nhầm tài khoản Super Admin).
 - **FR-306 (Self-Paced Lesson Completion & Cloud Progress Sync):**
   - Học viên đã `approved` có nút **Đánh dấu hoàn thành bài học** ở đầu bài và cuối Bước 4 (kèm dòng nhắc tự kiểm tra câu hỏi phỏng vấn Bước 4).
   - Với riêng Admin (`trungminh203@gmail.com`), các bài đã `mastered` từ thực hành code trong `STUDY_PROGRESS.md` được gộp thông minh (merge) với danh sách `completedLessons` trên Cloud.

@@ -523,3 +523,38 @@ export async function countPendingRequests(): Promise<number> {
   const users = await listAllUsersWithProgress();
   return users.filter((u) => u.status === 'pending').length;
 }
+
+export async function deleteUserCompletely(rawEmail: string): Promise<boolean> {
+  const email = rawEmail.trim().toLowerCase();
+  if (!email || isAdminEmail(email)) {
+    return false;
+  }
+
+  const sql = getNeonSql();
+  if (sql) {
+    await ensureNeonSchema(sql);
+    await sql`DELETE FROM ph_progress WHERE email = ${email}`;
+    await sql`DELETE FROM ph_users WHERE email = ${email}`;
+    return true;
+  }
+
+  const redis = getRedis();
+  if (redis) {
+    await Promise.all([
+      redis.del(userKey(email)),
+      redis.del(progressKey(email)),
+      redis.srem(USERS_INDEX_KEY, email),
+    ]);
+    return true;
+  }
+
+  if (process.env.VERCEL === '1') {
+    return false;
+  }
+
+  const store = readLocalStore();
+  delete store.users[email];
+  delete store.progress[email];
+  writeLocalStore(store);
+  return true;
+}
