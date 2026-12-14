@@ -1,53 +1,68 @@
-# AutoBase — Hệ Thống Học Định Nghĩa & Luyện Phỏng Vấn Automation Testing
+# AutoBase — Playwright Handbook & Study Hub v2.0 🎭
 
-Workspace này được thiết kế chuyên biệt để bạn **học sâu bản chất lý thuyết, nắm vững cách sử dụng thực tế và luyện phản xạ phỏng vấn** cho từng định nghĩa trong **Playwright & Modern Test Automation** (bám sát 71 bài học của AutoBase Handbook + bộ skill `PramodDutta/qaskills`).
-
----
-
-## 1. Quy Trình Học 5 Bước Cho Mỗi Định Nghĩa (5-Step Mastery Loop)
-
-Mỗi định nghĩa (`C01` → `C42` trong [STUDY_PROGRESS.md](./STUDY_PROGRESS.md)) đều đi qua đúng **5 bước tương tác**:
-
-1. **Bước 1 — Bản chất & Mental Model:** Hiểu định nghĩa từ gốc (tại sao nó tồn tại, giải quyết nỗi đau gì của Manual QA / Selenium cũ, cơ chế ngầm bên dưới).
-2. **Bước 2 — Cú pháp & Cách dùng thực tế:** Xem cú pháp chuẩn TypeScript, tham số thường dùng và kịch bản thực tế ngay trên ứng dụng local `sandbox-app`.
-3. **Bước 3 — Anti-patterns & Bẫy phỏng vấn:** Bảng đối chiếu **ĐÚNG vs SAI** và phân biệt với các khái niệm dễ nhầm lẫn.
-4. **Bước 4 — Hỏi xoáy nhanh (Interview Drill):** AI đóng vai Technical Interviewer hỏi 1–2 câu xoáy ngắn. **Bạn tự trả lời bằng lời của mình** → AI chấm điểm, sửa câu chữ và bổ sung keyword ăn điểm.
-5. **Bước 5 — Thực hành Micro-Lab & Chấm code:** AI tạo một bài tập ngắn (~10–20 dòng) trong `practice/`. Bạn sửa/viết code, chạy test xanh → AI review theo chuẩn Clean Automation và đánh dấu `[x]` vào [STUDY_PROGRESS.md](./STUDY_PROGRESS.md).
+**AutoBase (Playwright Handbook)** là nền tảng tự học **Playwright & Modern Test Automation** ứng dụng AI (**AI-First**), kết hợp giữa **Web Study Hub (Next.js 15)** lưu tiến độ học tập trên Cloud, ứng dụng **Practice Sandbox** chạy local để thực hành viết test trực tiếp, và quy trình **5-Step Mastery Loop** giúp nắm sâu bản chất lý thuyết lẫn luyện phản xạ phỏng vấn cho 42 khái niệm cốt lõi (`C01` → `C42`).
 
 ---
 
-## 2. Các Câu Lệnh Chat Để Bắt Đầu Học Hàng Ngày
+## 🚀 Tính năng nổi bật
 
-Bạn chỉ cần nhắn trực tiếp trên khung chat các câu tự nhiên như:
-- `"Bắt đầu học bài đầu tiên"` hoặc `"Học bài tiếp theo"` → Tự động xem [STUDY_PROGRESS.md](./STUDY_PROGRESS.md) và dạy định nghĩa tiếp theo chưa hoàn thành.
-- `"Dạy mình định nghĩa C10"` hoặc `"Dạy mình về BrowserContext / storageState / page.route"` → Học ngay định nghĩa bạn muốn tra cứu.
-- `"Chấm bài"` → Kiểm tra code bài tập bạn vừa làm trong `practice/`, chạy Playwright test và nhận xét chi tiết.
-- `"Hỏi xoáy ôn tập Chặng 1"` → Chế độ Mock Interview kiểm tra phản xạ ngẫu nhiên các định nghĩa đã học.
-- `"Xem tiến độ học"` → Thống kê số định nghĩa đã làm chủ và gợi ý mục tiêu tiếp theo.
+### 1. Study Hub v2.0 (Web App — Next.js 15)
+* **Giao diện tối giản & trực quan:** Xây dựng bằng **Next.js 15 + React 19 + Tailwind CSS v4**, hiển thị sổ tay lý thuyết, tiến độ từng chặng và báo cáo học tập cá nhân (hỗ trợ xem tốt trên cả Desktop & Mobile, sẵn sàng deploy lên Vercel).
+* **Xác thực Google OAuth & Approval Gate:** Tích hợp **NextAuth v5** kèm cơ chế xét duyệt quyền truy cập (**Approval Gate**) và thông báo email (`nodemailer`).
+* **Lưu tiến độ Cloud theo tài khoản Gmail:** Kết nối **Neon Serverless Postgres** và **Upstash Redis** để đồng bộ tiến độ học tập riêng biệt cho từng người dùng.
+
+### 2. Quy trình học 5 bước ứng dụng AI (5-Step Mastery Loop)
+Mỗi định nghĩa (`C01` → `C42` trong [STUDY_PROGRESS.md](./STUDY_PROGRESS.md)) được học theo vòng lặp 5 bước:
+1. **Bản chất & Mental Model:** Hiểu lý do khái niệm ra đời, giải quyết vấn đề gì và cơ chế hoạt động ngầm.
+2. **Cú pháp & Thực tế:** Ví dụ TypeScript chuẩn áp dụng ngay trên ứng dụng local `sandbox-app`.
+3. **Anti-patterns & Bẫy phỏng vấn:** So sánh ĐÚNG vs SAI và phân biệt các khái niệm dễ nhầm lẫn.
+4. **Hỏi xoáy phỏng vấn (Interview Drill):** AI đóng vai Technical Interviewer hỏi xoáy, chấm điểm và bổ sung từ khóa chuyên môn.
+5. **Micro-Lab & Code Review:** Thực hành viết/sửa bài test trong `practice/`, chạy xanh với Playwright và review theo chuẩn Clean Automation.
+
+### 3. Local Practice Sandbox & Docs-as-Code
+* **Ứng dụng Sandbox local (`sandbox-app/server.js`):** Tự động chạy tại `http://127.0.0.1:4173` khi chạy Playwright test.
+* **Kiểm định đồng bộ tài liệu (SDD — Docs as Single Source of Truth):** Script `npm run docs:validate` kiểm tra đồng bộ giữa tài liệu nguồn và ứng dụng Study Hub.
 
 ---
 
-## 3. Các Lệnh Chạy Playwright Sandbox Local
+## 🛠️ Công nghệ sử dụng (Tech Stack)
 
-Ứng dụng thực hành (`sandbox-app/server.js`) tự động bật ở địa chỉ `http://127.0.0.1:4173` mỗi khi bạn chạy Playwright:
+| Thành phần | Công nghệ |
+| :--- | :--- |
+| **Test Automation** | Playwright (`@playwright/test`), TypeScript, Local Sandbox App (Node.js) |
+| **Study Hub Web** | Next.js 15, React 19, TypeScript, Tailwind CSS v4, Lucide Icons |
+| **Auth & Cloud Data** | NextAuth v5 (Google OAuth), Neon Serverless Postgres, Upstash Redis, Nodemailer |
 
-```powershell
-# Chạy toàn bộ bài test trong thư mục practice/
+---
+
+## 📦 Hướng dẫn cài đặt & Sử dụng
+
+### 1. Cài đặt dependencies
+```bash
+npm install
+npm --prefix study-hub install
+```
+
+### 2. Cấu hình biến môi trường cho Study Hub
+Tạo file `study-hub/.env.local` từ mẫu `study-hub/.env.example` (điền thông tin Google OAuth, Neon Postgres và Upstash Redis nếu chạy chế độ lưu Cloud).
+
+### 3. Các lệnh thường dùng
+```bash
+# Chạy toàn bộ bài test thực hành trong thư mục practice/
 npm test
 
-# Mở giao diện Playwright UI Mode trực quan để xem từng bước & DOM snapshot
+# Mở giao diện Playwright UI Mode trực quan
 npm run test:ui
 
-# Chạy bài test cụ thể ở chế độ mở trình duyệt
-npx playwright test practice/01-fundamentals/01-demo-architecture.spec.ts --headed
+# Chạy smoke tests
+npm run test:smoke
 
-# Chỉ bật riêng web app thực hành ở http://127.0.0.1:4173 để tự khám phá
+# Bật riêng ứng dụng thực hành Sandbox tại http://127.0.0.1:4173
 npm run serve
 
-# Bật trang web Sổ Tay Lý Thuyết & Report Cá Nhân (Next.js 15 + Tailwind CSS v4) ở http://127.0.0.1:4174
-# (Mở được trên điện thoại cùng mạng Wi-Fi qua http://<LAN-IP>:4174 và sẵn sàng deploy Vercel!)
+# Bật trang web Study Hub (Next.js 15) tại http://127.0.0.1:4174
 npm run hub
 
-# Kiểm định đồng bộ 100% tài liệu gốc SDD (Docs as Single Source of Truth)
+# Kiểm tra đồng bộ tài liệu gốc SDD
 npm run docs:validate
 ```
