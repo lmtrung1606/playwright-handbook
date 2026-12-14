@@ -2,6 +2,8 @@
 
 **AutoBase (Playwright Handbook)** là nền tảng tự học **Playwright & Modern Test Automation** ứng dụng AI (**AI-First**), kết hợp giữa **Web Study Hub (Next.js 15)** lưu tiến độ học tập trên Cloud, ứng dụng **Practice Sandbox** chạy local để thực hành viết test trực tiếp, và quy trình **5-Step Mastery Loop** giúp nắm sâu bản chất lý thuyết lẫn luyện phản xạ phỏng vấn cho 42 khái niệm cốt lõi (`C01` → `C42`).
 
+* **Live Demo (Study Hub):** https://playwright-handbook.vercel.app/
+
 ---
 
 ## 🚀 Tính năng nổi bật
